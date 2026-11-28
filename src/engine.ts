@@ -16,6 +16,12 @@ import { approve as writeApproval, computeLock } from "./spec/approval.ts";
 import { ask, humanAtTerminal } from "./spec/human.ts";
 import { writeText } from "./core/store.ts";
 import { userInfo } from "node:os";
+import { stringify } from "yaml";
+import { Llm } from "./llm/llm.ts";
+import { providerFromConfig, type LlmProvider } from "./llm/provider.ts";
+import { reportSummary, specToExpectations, triage } from "./llm/points.ts";
+import { PlanCache, llmResolver, planState } from "./explore/plans.ts";
+import { buildReport } from "./report.ts";
 import { launchBrowser } from "./auth/browser.ts";
 import { loginRoles } from "./auth/login.ts";
 import { runMatrix } from "./matrix/run.ts";
@@ -31,8 +37,49 @@ const SEVERITY = { high: 0, medium: 1, low: 2 } as const;
 export class Engine {
   readonly store: Store;
   private cfg?: TestGraphConfig;
+  private llmInstance?: Llm | null;
+  private providerOverride?: LlmProvider | null;
   constructor(root: string) {
     this.store = new Store(root);
+  }
+
+  /** Inject a provider (tests) or null to force no-LLM mode. */
+  setLlmProvider(p: LlmProvider | null) {
+    this.providerOverride = p;
+    this.llmInstance = undefined;
+  }
+
+  /** The LLM wrapper, or undefined when no provider/key is configured. Optional by design. */
+  async llm(): Promise<Llm | undefined> {
+    if (this.llmInstance === undefined) {
+      const cfg = await this.config();
+      const p = this.providerOverride !== undefined ? this.providerOverride : providerFromConfig(cfg);
+      this.llmInstance = p ? new Llm(p, cfg.llm?.maxCalls ?? 200) : null;
+    }
+    return this.llmInstance ?? undefined;
+  }
+
+  /** Add this run's LLM usage to state.json (shown by status). */
+  private flushUsage(before: Record<string, { calls: number; inputTokens: number; outputTokens: number }>) {
+    const llm = this.llmInstance;
+    if (!llm) return 0;
+    let calls = 0;
+    this.update((s) => {
+      for (const [point, u] of Object.entries(llm.usage)) {
+        const b = before[point] ?? { calls: 0, inputTokens: 0, outputTokens: 0 };
+        const d = { calls: u.calls - b.calls, inputTokens: u.inputTokens - b.inputTokens, outputTokens: u.outputTokens - b.outputTokens };
+        calls += d.calls;
+        const t = (s.llm[point] ??= { calls: 0, inputTokens: 0, outputTokens: 0 });
+        t.calls += d.calls;
+        t.inputTokens += d.inputTokens;
+        t.outputTokens += d.outputTokens;
+      }
+    });
+    return calls;
+  }
+
+  private usageSnapshot() {
+    return structuredClone(this.llmInstance?.usage ?? {});
   }
 
   async config(): Promise<TestGraphConfig> {
@@ -121,6 +168,10 @@ export class Engine {
     const roles = only?.length ? all.filter((r) => only.includes(r)) : all;
     if (only?.some((r) => !all.includes(r))) throw new Error(`unknown role in ${only.join(",")}`);
     const approved = await this.approvedExpectations();
+    await this.llm(); // create the wrapper before taking the usage snapshot
+    const before = this.usageSnapshot();
+    const plans = new PlanCache(this.store.path("plans.json"));
+    this.planCache = plans;
     const browser = await launchBrowser(cfg);
     const results: Record<string, { states: number; actions: number; findings: number }> = {};
     try {
@@ -151,7 +202,9 @@ export class Engine {
     } finally {
       await browser.close();
       resetDb(cfg, this.store.root);
+      plans.save();
     }
+    const llmCalls = this.flushUsage(before);
     const cov = this.coverageFromGraphs(inventory, all);
     if (roles.length === all.length) {
       const unreachable = inventory.routes.filter((r) => !cov.reached.has(r.path));
@@ -174,8 +227,10 @@ export class Engine {
       s.coverage.actions = { covered: cov.covered, total: cov.total };
       s.phases.explore = sha256(stableJson(all.map((r) => this.store.readGraph(r)?.states.map((x) => x.id)))).slice(0, 16);
     });
-    return { roles: results, coverage: this.store.readState().coverage };
+    return { roles: results, coverage: this.store.readState().coverage, llmCalls };
   }
+
+  private planCache?: PlanCache;
 
   get projectDir() {
     return join(this.store.root, this.cfg?.appDir ?? ".");
@@ -266,8 +321,52 @@ export class Engine {
     const cfg = await this.config();
     const inventory = await this.inventory();
     const file = this.store.path("expectations.draft.yaml");
-    writeText(file, draftFromInventory(inventory, cfg.roles.map((r) => r.name)));
-    return { file, entries: inventory.routes.length + inventory.endpoints.length };
+    const roles = cfg.roles.map((r) => r.name);
+    const llm = await this.llm();
+    if (llm && existsSync(this.specFile)) {
+      const before = this.usageSnapshot();
+      const spec = readFileSync(this.specFile, "utf8");
+      const drafted = await specToExpectations(llm, spec, roles, inventory);
+      this.flushUsage(before);
+      if (drafted) {
+        // only roles from config, only verbatim quotes; the rest is reported, not written
+        const known = new Set([ANONYMOUS, ...roles]);
+        const roleOk = drafted.filter((e) => e.allowedRoles.every((r) => known.has(r)));
+        const { accepted, rejected } = verifyEvidence(spec, roleOk);
+        const badRoles = drafted.filter((e) => !roleOk.includes(e));
+        writeText(file, "# Draft from the spec (LLM). Every entry quotes the spec verbatim. Review, rename to expectations.yaml, then a human runs `testgraph approve`.\n" + stringify(accepted));
+        return {
+          file,
+          source: "llm",
+          entries: accepted.length,
+          rejected: [...rejected.map((r) => ({ feature: r.expectation.feature, reason: r.reason })), ...badRoles.map((e) => ({ feature: e.feature, reason: "unknown role" }))],
+        };
+      }
+    }
+    writeText(file, draftFromInventory(inventory, roles));
+    return { file, source: "inventory", entries: inventory.routes.length + inventory.endpoints.length, rejected: [] };
+  }
+
+  /** Write testgraph/report.md. With an LLM: triage labels (ordering only) and an advisory summary. */
+  async report() {
+    await this.config();
+    const llm = await this.llm();
+    const before = this.usageSnapshot();
+    let summary: string | undefined;
+    if (llm) {
+      const open = this.store.readState().findings.filter((f) => f.status === "open" && !f.triage);
+      const labels = await triage(llm, open);
+      this.update((s) => {
+        for (const f of s.findings) if (labels[f.id]) f.triage = labels[f.id];
+      });
+      const st = this.store.readState();
+      summary = await reportSummary(llm, { open: st.findings.filter((f) => f.status === "open").map((f) => ({ id: f.id, title: f.title, triage: f.triage })), coverage: st.coverage });
+    }
+    this.flushUsage(before);
+    const md = buildReport(this.store.readState(), this.gate(), this.approvalStatus(), summary);
+    const file = this.store.path("report.md");
+    writeText(file, md);
+    return { file, llm: !!llm, gate: this.gate() };
   }
 
   /**
@@ -295,7 +394,10 @@ export class Engine {
 
   /** LLM hooks for the crawler; filled in by the LLM layer when configured. */
   protected async exploreHooks(_role: string): Promise<Pick<Parameters<typeof crawlRole>[0], "resolver" | "plan">> {
-    return {};
+    // answers already in plans.json are reused even without an LLM, so re-runs need no LLM
+    const llm = await this.llm();
+    const cache = this.planCache ?? new PlanCache(this.store.path("plans.json"));
+    return { resolver: llmResolver(llm, cache), plan: (state) => planState(llm, cache, state) };
   }
 
   coverageFromGraphs(inventory: Inventory, roles: string[]) {

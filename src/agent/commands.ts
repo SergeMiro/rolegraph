@@ -133,6 +133,15 @@ export const COMMANDS: Command[] = [
     },
   },
   {
+    name: "report",
+    description: "Write testgraph/report.md: verdict, coverage, findings (LLM summary only as an advisory section)",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      return ok(await e.report());
+    },
+  },
+  {
     name: "status",
     description: "Phases run, open findings by type, coverage, approval status, LLM usage",
     args: z.object({}),
