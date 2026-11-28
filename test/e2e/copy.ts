@@ -36,7 +36,7 @@ export class DemoCopy {
     await this.stop();
     execSync("node scripts/seed.mjs", { cwd: this.dir, env: this.env(), stdio: "ignore" });
     execSync("node node_modules/next/dist/bin/next build", { cwd: this.dir, env: this.env(), stdio: "ignore" });
-    this.server = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", String(this.port)], { cwd: this.dir, env: this.env(), stdio: "ignore" });
+    this.server = spawn("node", ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(this.port)], { cwd: this.dir, env: this.env(), stdio: "ignore" });
     for (let i = 0; i < 100; i++) {
       try {
         if ((await fetch(this.url)).ok) return;

@@ -31,15 +31,22 @@ export function loadFlows(file: string, cfg: TestGraphConfig): Flow[] {
   if (!existsSync(file)) return [];
   const list = z.array(FlowSchema).safeParse(parse(readFileSync(file, "utf8")) ?? []);
   if (!list.success) throw new Error(`invalid ${file}: ${list.error.message}`);
-  const roles = new Set([ANONYMOUS, ...cfg.roles.map((r) => r.name)]);
   for (const f of list.data) {
-    for (const t of f.transitions) {
-      if (!roles.has(t.role)) throw new Error(`invalid ${file}: ${f.entity}.${t.name} uses unknown role ${t.role}`);
-      for (const s of [t.from, t.to]) if (s !== null && !f.states.includes(s)) throw new Error(`invalid ${file}: ${f.entity}.${t.name} uses unknown state ${s}`);
-    }
-    if (!f.transitions.some((t) => t.from === null)) throw new Error(`invalid ${file}: ${f.entity} has no creating transition (from: null)`);
+    const err = flowError(f, cfg);
+    if (err) throw new Error(`invalid ${file}: ${err}`);
   }
   return list.data;
+}
+
+/** Semantic checks beyond the schema: known roles and states, a creating transition. */
+export function flowError(f: Flow, cfg: TestGraphConfig): string | undefined {
+  const roles = new Set([ANONYMOUS, ...cfg.roles.map((r) => r.name)]);
+  for (const t of f.transitions) {
+    if (!roles.has(t.role)) return `${f.entity}.${t.name} uses unknown role ${t.role}`;
+    for (const s of [t.from, t.to]) if (s !== null && !f.states.includes(s)) return `${f.entity}.${t.name} uses unknown state ${s}`;
+  }
+  if (!f.transitions.some((t) => t.from === null)) return `${f.entity} has no creating transition (from: null)`;
+  return undefined;
 }
 
 /** Every simple path from creation to a state with no outgoing transition. */

@@ -169,7 +169,11 @@ function fieldsIn(formCss: string): RawField[] {
         if (!name || radioGroups.has(name)) continue;
         radioGroups.add(name);
         const radios = Array.from(form.querySelectorAll(`input[type=radio][name="${CSS.escape(name)}"]`)) as HTMLInputElement[];
-        out.push({ ...base, key: name, type: "radiogroup", role: "radiogroup", options: radios.map((r) => labelOf(r)), css: cssPath(radios[0]!.closest("fieldset") ?? radios[0]!.parentElement!) });
+        // the group is named by its <legend> (or aria-label on the fieldset), not by its first radio
+        const fs = radios[0]!.closest("fieldset");
+        const groupLabel = (fs && (clean(fs.getAttribute("aria-label")) || clean(fs.querySelector("legend")?.textContent))) || name;
+        // a <fieldset> has the implicit role "group"; without one the group is located by CSS
+        out.push({ ...base, label: groupLabel, key: name, type: "radiogroup", role: fs && groupLabel !== name ? "group" : undefined, options: radios.map((r) => labelOf(r)), css: cssPath(fs ?? radios[0]!.parentElement!) });
         continue;
       }
       out.push({
@@ -239,6 +243,7 @@ export class PlaywrightFormDriver implements FormDriver {
   locatorOf(f: RawField): Locator {
     if (f.testid) return { by: "testid", value: f.testid };
     if (f.role && f.label) return { by: "role", value: f.role, name: f.label };
+    if (f.type === "radiogroup") return { by: "css", value: f.css }; // [name=x] would hit a single radio
     if (f.name) return { by: "css", value: `${this.formCss} [name="${f.name}"]` };
     return { by: "css", value: f.css };
   }

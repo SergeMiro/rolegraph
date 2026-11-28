@@ -6,8 +6,10 @@ import type { Inventory } from "./core/types.ts";
 
 /** Files changed since a git ref, relative to `root`. */
 export function changedFiles(root: string, base: string): string[] {
-  const out = execFileSync("git", ["diff", "--name-only", "--relative", base, "--", "."], { cwd: root, encoding: "utf8" });
-  return out.split("\n").filter(Boolean);
+  const git = (args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+  // tracked changes since base plus new files not yet added; TestGraph's own artifacts are not sources
+  const files = [...git(["diff", "--name-only", "--relative", base, "--", "."]), ...git(["ls-files", "--others", "--exclude-standard", "--", "."])];
+  return [...new Set(files)].filter((f) => !f.startsWith("testgraph/")).sort();
 }
 
 /**

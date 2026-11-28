@@ -10,6 +10,7 @@ import { Store, stableJson } from "./core/store.ts";
 import type { Finding, Inventory, State, TestGraphConfig } from "./core/types.ts";
 import { scanProject } from "./scan/index.ts";
 import { DEFAULT_GUARDS } from "./scan/guards.ts";
+import { accessFromGuard } from "./matrix/expected.ts";
 import { checkApproval } from "./spec/approval.ts";
 import { loadExpectations } from "./spec/expectations.ts";
 import { verifyEvidence } from "./spec/evidence.ts";
@@ -22,14 +23,14 @@ import { userInfo } from "node:os";
 import { stringify } from "yaml";
 import { Llm } from "./llm/llm.ts";
 import { providerFromConfig, type LlmProvider } from "./llm/provider.ts";
-import { reportSummary, specToExpectations, triage } from "./llm/points.ts";
+import { reportSummary, specToExpectations, specToFlows, triage } from "./llm/points.ts";
 import { PlanCache, llmResolver, planState } from "./explore/plans.ts";
 import { buildReport } from "./report.ts";
 import { generateMutants } from "./mutate/mutants.ts";
 import { runMutation } from "./mutate/run.ts";
 import { diffArtifacts, diffMarkdown, readGraphAt, readInventoryAt } from "./diff.ts";
 import { affected, changedFiles } from "./incremental.ts";
-import { loadFlows, type Flow } from "./flows/schema.ts";
+import { FlowSchema, flowError, loadFlows, type Flow } from "./flows/schema.ts";
 import { flowsSpec } from "./flows/generate.ts";
 import { deriveFlows } from "./flows/derive.ts";
 import { launchBrowser } from "./auth/browser.ts";
@@ -306,8 +307,27 @@ export class Engine {
     const cfg = await this.config();
     const graphs = this.roleNames(cfg).map((r) => this.store.readGraph(r)).filter((g) => g !== undefined);
     const file = this.store.path("flows.draft.yaml");
-    writeText(file, deriveFlows(graphs));
-    return { file };
+    const derived = deriveFlows(graphs);
+    const llm = await this.llm();
+    if (llm && existsSync(this.specFile)) {
+      const before = this.usageSnapshot();
+      const proposed = await specToFlows(llm, readFileSync(this.specFile, "utf8"), this.roleNames(cfg), derived);
+      this.flushUsage(before);
+      if (proposed) {
+        const accepted: Flow[] = [];
+        const rejected: { entity: string; reason: string }[] = [];
+        for (const p of proposed) {
+          const parsed = FlowSchema.safeParse(p);
+          const err = parsed.success ? flowError(parsed.data, cfg) : parsed.error.issues[0]?.message;
+          if (parsed.success && !err) accepted.push(parsed.data);
+          else rejected.push({ entity: String((p as { entity?: unknown })?.entity ?? "?"), reason: err ?? "invalid" });
+        }
+        writeText(file, "# Draft flows from the spec (LLM) and the graphs. Review, rename to flows.yaml, then a human runs `testgraph approve`.\n" + stringify(accepted));
+        return { file, source: "llm", flows: accepted.length, rejected };
+      }
+    }
+    writeText(file, derived);
+    return { file, source: "graphs", flows: undefined, rejected: [] };
   }
 
   /** Run the generated suite; failed/flaky tests become findings, passing tests close their findings. */
@@ -595,7 +615,13 @@ export class Engine {
     const newRoutes = inventory.routes.filter((r) => !before?.routes.some((b) => b.path === r.path)).map((r) => r.path);
     const full = hit.unmapped.length > 0;
     const routes = [...new Set([...hit.routes, ...newRoutes])];
-    const roles = full ? this.roleNames(cfg) : this.roleNames(cfg).filter((r) => routes.some((p) => this.store.readGraph(r)?.states.some((s) => s.route === p) ?? true));
+    // roles that saw an affected route before, or that its guard lets in (new routes are in no graph yet)
+    const guardOf = new Map(inventory.routes.map((r) => [r.path, r.guard]));
+    const roles = full
+      ? this.roleNames(cfg)
+      : this.roleNames(cfg).filter((r) =>
+          routes.some((p) => (this.store.readGraph(r)?.states.some((s) => s.route === p) ?? true) || accessFromGuard(guardOf.get(p) ?? "unknown", r) === "allow"),
+        );
     if (full) await this.matrix();
     else if (hit.endpoints.length || routes.length) {
       const { request } = await import("playwright");

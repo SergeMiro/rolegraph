@@ -10,7 +10,7 @@ const PORT = Number(process.env.TG_E2E_PORT ?? 3101);
 let server: ChildProcess | undefined;
 
 export async function startServer(db: string): Promise<ChildProcess> {
-  const child = spawn("node", [join(DEMO, "node_modules", "next", "dist", "bin", "next"), "start", "-p", String(PORT)], {
+  const child = spawn("node", [join(DEMO, "node_modules", "next", "dist", "bin", "next"), "start", "-H", "127.0.0.1", "-p", String(PORT)], {
     cwd: DEMO,
     env: { ...process.env, DEMO_DB: db },
     stdio: ["ignore", "ignore", "inherit"],

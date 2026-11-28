@@ -35,7 +35,7 @@ const config: TestGraphConfig = {
     guards: { requireRole: "args", requireUser: "authenticated", guardRole: "args", guardUser: "authenticated" },
   },
   // mutation check runs against a hot-reloading dev server (Next 16 keeps dev output in .next/dev)
-  mutation: { command: "node node_modules/next/dist/bin/next dev -p {port}", port: Number(process.env.DEMO_MUTATION_PORT ?? 3199) },
+  mutation: { command: "node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p {port}", port: Number(process.env.DEMO_MUTATION_PORT ?? 3199) },
   browser: { channel: process.env.TESTGRAPH_CHANNEL },
 };
 

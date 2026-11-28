@@ -131,7 +131,9 @@ with the id they check, which is how `verify --id` finds them.
 `llm: { provider: "anthropic" }` in the config and `ANTHROPIC_API_KEY` in the environment (Claude, default
 `claude-opus-5-5`), or `provider: "openai"` with `model`/`baseUrl` for any OpenAI-compatible endpoint. Four points:
 spec → expectation drafts, exploration planning + form resolver, failure triage (ordering of `next` only),
-report summary (marked advisory). Page and spec text is passed as data, every reply is validated by code,
+report summary (marked advisory), plus a `flows draft` from the spec. `TESTGRAPH_LLM_PROVIDER`,
+`TESTGRAPH_LLM_MODEL` and `TESTGRAPH_LLM_BASE_URL` override the config (and enable the LLM without editing it);
+`TESTGRAPH_NO_LLM=1` turns it off. Page and spec text is passed as data, every reply is validated by code,
 and any failure falls back to the non-LLM path. `llm.maxCalls` caps calls per run; `status` shows usage.
 
 ## Limitations
@@ -149,6 +151,8 @@ and any failure falls back to the non-LLM path. `llm.maxCalls` caps calls per ru
   the Codex/OpenCode variable names are best effort.
 - **Pages that stream before redirecting** (e.g. a `loading.tsx` above a role check) answer 200 and can look
   accessible to the matrix.
+- **Custom widgets:** combobox/listbox, radiogroup (ARIA and native), checkbox, switch and native date
+  inputs are driven by role. Calendar-grid date pickers without a typable input are not supported yet.
 - Pages Router, multi-tenancy (organizations) and auth libraries beyond configured guard functions and
   NextAuth-style session reads are not supported yet.
 

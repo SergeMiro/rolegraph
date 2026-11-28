@@ -25,6 +25,22 @@ export async function specToExpectations(llm: Llm, spec: string, roles: string[]
   });
 }
 
+/** Point 1b: lifecycle flows from the spec, starting from transitions observed in the graphs. Validated by the caller. */
+export async function specToFlows(llm: Llm, spec: string, roles: string[], candidates: string): Promise<unknown[] | undefined> {
+  const r = await llm.ask(
+    "spec",
+    [
+      "Describe the entity lifecycles the spec promises as flows.",
+      "Return {\"flows\": [{entity, states, observe: {route, status: {by: \"testid\"|\"role\"|\"css\", value, name?}}, transitions: [{name, role, route, action, from, to, endpoint}]}]}.",
+      "Use only roles from `roles`. Take route, action and endpoint values from `observed` (they exist in the app); from is null for the transition that creates the entity.",
+    ].join(" "),
+    { spec, roles, observed: candidates },
+    z.object({ flows: z.array(z.unknown()) }),
+    16000,
+  );
+  return r?.flows;
+}
+
 export const TRIAGE_LABELS = ["real_bug", "flaky_env", "test_bug", "spec_gap"] as const;
 
 /** Point 3: label open findings. Labels only reorder `next`; the gate never reads them. */

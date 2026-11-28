@@ -70,16 +70,24 @@ export class OpenAiCompatibleProvider implements LlmProvider {
   }
 }
 
-/** Provider from config + environment. Keys come only from the environment. No key → no LLM (the tool still works). */
+/**
+ * Provider from config + environment. TESTGRAPH_LLM_PROVIDER / _MODEL / _BASE_URL override the config (and enable
+ * the LLM without editing it). Keys come only from the environment. No key → no LLM (the tool still works).
+ */
 export function providerFromConfig(cfg: TestGraphConfig, env: NodeJS.ProcessEnv = process.env): LlmProvider | undefined {
-  const l = cfg.llm;
-  if (!l || env.TESTGRAPH_NO_LLM) return undefined;
-  if (l.provider === "anthropic") {
-    const key = env[l.apiKeyEnv ?? "ANTHROPIC_API_KEY"];
-    return key ? new AnthropicProvider(key, l.model, l.baseUrl) : undefined;
+  if (env.TESTGRAPH_NO_LLM) return undefined;
+  const fromEnv = env.TESTGRAPH_LLM_PROVIDER;
+  if (fromEnv && fromEnv !== "anthropic" && fromEnv !== "openai") throw new Error(`TESTGRAPH_LLM_PROVIDER must be anthropic or openai, got ${fromEnv}`);
+  const provider = (fromEnv as "anthropic" | "openai" | undefined) ?? cfg.llm?.provider;
+  if (!provider) return undefined;
+  const model = env.TESTGRAPH_LLM_MODEL ?? cfg.llm?.model;
+  const baseUrl = env.TESTGRAPH_LLM_BASE_URL ?? cfg.llm?.baseUrl;
+  if (provider === "anthropic") {
+    const key = env[cfg.llm?.apiKeyEnv ?? "ANTHROPIC_API_KEY"];
+    return key ? new AnthropicProvider(key, model, baseUrl) : undefined;
   }
-  const key = env[l.apiKeyEnv ?? "OPENAI_API_KEY"];
+  const key = env[cfg.llm?.apiKeyEnv ?? "OPENAI_API_KEY"];
   if (!key) return undefined;
-  if (!l.model) throw new Error("llm.model is required for the openai provider");
-  return new OpenAiCompatibleProvider(key, l.model, l.baseUrl);
+  if (!model) throw new Error("a model is required for the openai provider (llm.model or TESTGRAPH_LLM_MODEL)");
+  return new OpenAiCompatibleProvider(key, model, baseUrl);
 }

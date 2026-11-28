@@ -41,4 +41,13 @@ describe("stage 9: mutations, diff, red PR", () => {
     expect(open).toContain("undocumented:route:/admin/audit");
     expect(e.gate().exitCode).toBe(1);
   });
+
+  it("incremental re-checks only what the change can affect", async () => {
+    const e = engine();
+    const r = await e.incremental("HEAD");
+    expect(r.full).toBe(false);
+    expect(r.changed).toEqual(["app/admin/audit/page.tsx"]);
+    expect(r.routes).toEqual(["/admin/audit"]);
+    expect(r.roles).toEqual(["admin"]);
+  });
 });
