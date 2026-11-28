@@ -28,6 +28,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "vitest run -c vitest.e2e.config.ts",
     "demo:reset": "pnpm --dir fixtures/demo-app db:reset",
     "demo:start": "pnpm --dir fixtures/demo-app start",
     "demo:dev": "pnpm --dir fixtures/demo-app dev"

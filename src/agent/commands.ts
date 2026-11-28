@@ -32,6 +32,36 @@ export const COMMANDS: Command[] = [
     },
   },
   {
+    name: "login",
+    description: "Sign in every role and its peer through the browser; saves testgraph/.auth/<role>.json",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      return ok({ signedIn: await e.login() });
+    },
+  },
+  {
+    name: "matrix",
+    description: "Call every endpoint as every role (and peers on owned resources); records api_leak / unexpected findings",
+    args: z.object({}),
+    mcp: true,
+    long: true,
+    async run(e) {
+      const r = await e.matrix();
+      return { code: r.leaks.length ? 1 : 0, data: r };
+    },
+  },
+  {
+    name: "verify",
+    description: "Re-run only the check behind one finding; the finding becomes fixed only if the check passes",
+    args: z.object({ id: z.string() }),
+    mcp: true,
+    async run(e, a) {
+      const r = await e.verify(a.id as string);
+      return { code: r.status === "fixed" ? 0 : 1, data: r };
+    },
+  },
+  {
     name: "status",
     description: "Phases run, open findings by type, coverage, approval status, LLM usage",
     args: z.object({}),

@@ -15,5 +15,5 @@
     "types": ["node"],
     "paths": { "testgraph": ["./src/index.ts"] }
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "*.config.ts"]
 }
