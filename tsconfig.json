@@ -12,7 +12,8 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": { "testgraph": ["./src/index.ts"] }
   },
   "include": ["src", "test"]
 }

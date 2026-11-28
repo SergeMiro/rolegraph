@@ -1,0 +1,66 @@
+import { z } from "zod";
+import type { Engine } from "../engine.ts";
+
+/** Exit codes: 0 ok, 1 gate failed / findings open, 2 usage or runtime error, 3 human required. */
+export interface CommandResult {
+  code: 0 | 1 | 2 | 3;
+  data: unknown;
+}
+
+export interface Command {
+  name: string;
+  description: string;
+  args: z.ZodObject<z.ZodRawShape>;
+  /** false = never exposed to agents over MCP (approve) */
+  mcp: boolean;
+  /** long-running: MCP runs it as a background job */
+  long?: boolean;
+  run(engine: Engine, args: Record<string, unknown>): Promise<CommandResult>;
+}
+
+const ok = (data: unknown): CommandResult => ({ code: 0, data });
+
+export const COMMANDS: Command[] = [
+  {
+    name: "scan",
+    description: "Statically scan the Next.js app: routes, endpoints, server actions and their guards → testgraph/inventory.json",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      const r = await e.scan();
+      return ok({ routes: r.routes, endpoints: r.endpoints, serverActions: r.serverActions, unknownGuards: r.unknownGuards });
+    },
+  },
+  {
+    name: "status",
+    description: "Phases run, open findings by type, coverage, approval status, LLM usage",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      return ok(e.status());
+    },
+  },
+  {
+    name: "next",
+    description: "Open findings in the order to fix them, each with the command that re-checks it",
+    args: z.object({ limit: z.coerce.number().int().positive().optional() }),
+    mcp: true,
+    async run(e, a) {
+      return ok(e.next(a.limit as number | undefined));
+    },
+  },
+  {
+    name: "gate",
+    description: "Deterministic verdict. Exit 0 only when no finding is open and the expectations are approved",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      const g = e.gate();
+      return { code: g.exitCode, data: g };
+    },
+  },
+];
+
+export function findCommand(name: string): Command | undefined {
+  return COMMANDS.find((c) => c.name === name);
+}
