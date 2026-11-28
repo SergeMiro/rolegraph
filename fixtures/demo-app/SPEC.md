@@ -7,6 +7,8 @@ open repair requests, technicians handle the requests, administrators run the co
 
 There are four roles: administrator, client, technician and developer. A visitor who is not
 signed in only sees the home page and the sign-in page. Everybody signs in with an email and a password.
+Signing in and signing out are open to everybody. After signing in, every role lands on a dashboard
+with a welcome message. When a role opens a page it may not use, it sees an access denied page.
 
 ### Client
 

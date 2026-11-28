@@ -1,0 +1,162 @@
+# What the spec promises, one entry per feature. `evidence` must be a verbatim quote of SPEC.md.
+# Changing this file or SPEC.md drops the approval: a human must run `testgraph approve` again.
+
+# --- public pages and session
+- feature: Home page
+  allowedRoles: [anonymous, admin, client, developer, technician]
+  evidence: A visitor who is not signed in only sees the home page and the sign-in page.
+  match: { route: / }
+- feature: Sign-in page
+  allowedRoles: [anonymous, admin, client, developer, technician]
+  evidence: A visitor who is not signed in only sees the home page and the sign-in page.
+  match: { route: /login }
+- feature: Access denied page
+  allowedRoles: [anonymous, admin, client, developer, technician]
+  evidence: When a role opens a page it may not use, it sees an access denied page.
+  match: { route: /forbidden }
+- feature: Sign in
+  allowedRoles: [anonymous, admin, client, developer, technician]
+  evidence: Signing in and signing out are open to everybody.
+  match: { endpoint: POST /api/auth/login }
+- feature: Sign out
+  allowedRoles: [anonymous, admin, client, developer, technician]
+  evidence: Signing in and signing out are open to everybody.
+  match: { endpoint: POST /api/auth/logout }
+- feature: Dashboard
+  allowedRoles: [admin, client, developer, technician]
+  evidence: After signing in, every role lands on a dashboard with a welcome message.
+  match: { route: /dashboard }
+
+# --- orders
+- feature: Client orders list
+  allowedRoles: [client]
+  evidence: A client sees only their own orders, never the orders of other clients.
+  match: { route: /orders }
+- feature: Admin orders list
+  allowedRoles: [admin]
+  evidence: An administrator sees all orders and all repair requests.
+  match: { route: /orders }
+- feature: Order page (client)
+  allowedRoles: [client]
+  evidence: A client sees only their own orders, never the orders of other clients.
+  match: { route: /orders/:id }
+- feature: Order page (admin)
+  allowedRoles: [admin]
+  evidence: An administrator sees all orders and all repair requests.
+  match: { route: /orders/:id }
+- feature: New order page
+  allowedRoles: [client]
+  evidence: A client can place a new order by choosing a product and a quantity of at least 1.
+  match: { route: /orders/new }
+- feature: Orders API (client)
+  allowedRoles: [client]
+  evidence: A client sees only their own orders, never the orders of other clients.
+  match: { endpoint: GET /api/orders }
+- feature: Orders API (admin)
+  allowedRoles: [admin]
+  evidence: An administrator sees all orders and all repair requests.
+  match: { endpoint: GET /api/orders }
+- feature: Order API (client)
+  allowedRoles: [client]
+  evidence: A client sees only their own orders, never the orders of other clients.
+  match: { endpoint: GET /api/orders/:id }
+- feature: Order API (admin)
+  allowedRoles: [admin]
+  evidence: An administrator sees all orders and all repair requests.
+  match: { endpoint: GET /api/orders/:id }
+- feature: Place an order
+  allowedRoles: [client]
+  evidence: A client can place a new order by choosing a product and a quantity of at least 1.
+  match: { endpoint: POST /api/orders }
+
+# --- repair requests
+- feature: Client requests
+  allowedRoles: [client]
+  evidence: A client can open a new repair request and sees only their own repair requests.
+  match: { route: /requests }
+- feature: Technician requests
+  allowedRoles: [technician]
+  evidence: A technician sees all new repair requests and the requests assigned to them.
+  match: { route: /requests }
+- feature: Admin requests
+  allowedRoles: [admin]
+  evidence: An administrator sees all orders and all repair requests.
+  match: { route: /requests }
+- feature: Request page
+  allowedRoles: [admin, client, technician]
+  evidence: Every role that can see the request sees its current status.
+  match: { route: /requests/:id }
+- feature: New request page
+  allowedRoles: [client]
+  evidence: A client can open a new repair request and sees only their own repair requests.
+  match: { route: /requests/new }
+- feature: Requests API
+  allowedRoles: [admin, client, technician]
+  evidence: Every role that can see the request sees its current status.
+  match: { endpoint: GET /api/requests }
+- feature: Request API
+  allowedRoles: [admin, client, technician]
+  evidence: Every role that can see the request sees its current status.
+  match: { endpoint: GET /api/requests/:id }
+- feature: Open a request
+  allowedRoles: [client]
+  evidence: A client can open a new repair request and sees only their own repair requests.
+  match: { endpoint: POST /api/requests }
+- feature: Take a request in work
+  allowedRoles: [technician]
+  evidence: A technician can take a new repair request in work.
+  match: { endpoint: POST /api/requests/:id/take }
+- feature: Close a request
+  allowedRoles: [admin]
+  evidence: An administrator closes repair requests that are in progress.
+  match: { endpoint: POST /api/requests/:id/close }
+- feature: Export requests (API)
+  allowedRoles: [admin]
+  evidence: Only administrators can export repair requests to CSV.
+  match: { endpoint: GET /api/requests/export }
+- feature: Export requests (button)
+  allowedRoles: [admin]
+  evidence: Only administrators can export repair requests to CSV.
+  match: { action: Export }
+
+# --- billing
+- feature: Billing page
+  allowedRoles: [client]
+  evidence: A client keeps a billing profile.
+  match: { route: /billing }
+- feature: Billing API (read)
+  allowedRoles: [client]
+  evidence: A client keeps a billing profile.
+  match: { endpoint: GET /api/billing }
+- feature: Billing API (save)
+  allowedRoles: [client]
+  evidence: For a company the client must enter the company name and a valid INN (10 digits with a check digit).
+  match: { endpoint: PUT /api/billing }
+
+# --- administration
+- feature: Users page
+  allowedRoles: [admin]
+  evidence: Only administrators can list users and delete users.
+  match: { route: /admin/users }
+- feature: List users
+  allowedRoles: [admin]
+  evidence: Only administrators can list users and delete users.
+  match: { endpoint: GET /api/users }
+- feature: Delete a user
+  allowedRoles: [admin]
+  evidence: Only administrators can list users and delete users.
+  match: { endpoint: DELETE /api/users/:id }
+- feature: Monthly reports
+  allowedRoles: [admin]
+  evidence: An administrator can open the monthly reports page at /admin/reports with revenue per product.
+  match: { route: /admin/reports }
+
+# --- developer
+- feature: System health page
+  allowedRoles: [developer, admin]
+  evidence: A developer can open the system health page and call the health API.
+  match: { route: /dev/health }
+- feature: Health API
+  allowedRoles: [developer, admin]
+  evidence: A developer can open the system health page and call the health API.
+  match: { endpoint: GET /api/health }

@@ -105,6 +105,34 @@ export const COMMANDS: Command[] = [
     },
   },
   {
+    name: "spec",
+    description: "Match approved spec expectations against code and graphs: missing, unexpected, undocumented findings",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      const r = await e.spec();
+      return { code: r.approval === "ok" ? (r.findings ? 1 : 0) : 3, data: r };
+    },
+  },
+  {
+    name: "expectations draft",
+    description: "Write testgraph/expectations.draft.yaml from the code (one entry per route/endpoint, roles from guards)",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      return ok(await e.expectationsDraft());
+    },
+  },
+  {
+    name: "approve",
+    description: "Human only: review expectations with their spec quotes and approve them (writes approval.lock.json). Exit 3 for agents",
+    args: z.object({}),
+    mcp: false,
+    async run(e) {
+      return e.approve();
+    },
+  },
+  {
     name: "status",
     description: "Phases run, open findings by type, coverage, approval status, LLM usage",
     args: z.object({}),

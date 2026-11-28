@@ -9,6 +9,13 @@ import type { Finding, Inventory, State, TestGraphConfig } from "./core/types.ts
 import { scanProject } from "./scan/index.ts";
 import { checkApproval } from "./spec/approval.ts";
 import { loadExpectations } from "./spec/expectations.ts";
+import { verifyEvidence } from "./spec/evidence.ts";
+import { matchSpec } from "./spec/match.ts";
+import { draftFromInventory } from "./spec/draft.ts";
+import { approve as writeApproval, computeLock } from "./spec/approval.ts";
+import { ask, humanAtTerminal } from "./spec/human.ts";
+import { writeText } from "./core/store.ts";
+import { userInfo } from "node:os";
 import { launchBrowser } from "./auth/browser.ts";
 import { loginRoles } from "./auth/login.ts";
 import { runMatrix } from "./matrix/run.ts";
@@ -228,6 +235,64 @@ export class Engine {
     return ids;
   }
 
+  /** Validated expectations split into those with a verbatim spec quote and the rejected ones. */
+  async expectations() {
+    const cfg = await this.config();
+    const list = loadExpectations(this.expectationsFile, cfg);
+    const spec = existsSync(this.specFile) ? readFileSync(this.specFile, "utf8") : "";
+    return { list, ...verifyEvidence(spec, list) };
+  }
+
+  /** Compare approved expectations with the code (inventory) and the runtime (graphs). */
+  async spec() {
+    const cfg = await this.config();
+    const approval = this.approvalStatus();
+    const { accepted, rejected } = await this.expectations();
+    if (approval !== "ok") {
+      return { approval, matched: false, rejected: rejected.map((r) => ({ feature: r.expectation.feature, reason: r.reason })), findings: 0 };
+    }
+    const inventory = await this.inventory();
+    const graphs = this.roleNames(cfg).map((r) => this.store.readGraph(r)).filter((g) => g !== undefined);
+    const found = matchSpec(accepted, inventory, graphs, this.projectDir);
+    this.update((s) => {
+      applyFindings(s, "spec", found);
+      s.phases.spec = computeLock(this.specFile, this.expectationsFile).expectationsHash.slice(0, 16);
+    });
+    return { approval, matched: true, rejected: [], findings: found.length, byType: count(found.map((f) => f.type)) };
+  }
+
+  /** Template expectations from the inventory (no LLM); never overwrites expectations.yaml. */
+  async expectationsDraft() {
+    const cfg = await this.config();
+    const inventory = await this.inventory();
+    const file = this.store.path("expectations.draft.yaml");
+    writeText(file, draftFromInventory(inventory, cfg.roles.map((r) => r.name)));
+    return { file, entries: inventory.routes.length + inventory.endpoints.length };
+  }
+
+  /**
+   * Human-only approval. Exit 3 for anything that is not a person at an interactive terminal.
+   * Prints the expectations with their quotes to stderr and needs the word "approve" typed back.
+   */
+  async approve(): Promise<{ code: 0 | 2 | 3; data: unknown }> {
+    await this.config();
+    const human = humanAtTerminal();
+    if (!human.ok) return { code: 3, data: { error: `approve needs a human: ${human.why}`, approval: this.approvalStatus() } };
+    if (!existsSync(this.expectationsFile)) return { code: 2, data: { error: "no testgraph/expectations.yaml" } };
+    const { list, rejected } = await this.expectations();
+    if (rejected.length) return { code: 2, data: { error: "some expectations do not quote the spec verbatim", rejected: rejected.map((r) => ({ feature: r.expectation.feature, reason: r.reason })) } };
+    const w = (s: string) => process.stderr.write(s + "\n");
+    w(`\nExpectations (${list.length}) from ${this.expectationsFile}:\n`);
+    for (const e of list) {
+      const m = e.match.route ?? e.match.endpoint ?? `action "${e.match.action}"`;
+      w(`• ${e.feature}  [${e.allowedRoles.join(", ") || "nobody"}]  ${m}\n    "${e.evidence}"`);
+    }
+    const answer = await ask(`\nType "approve" to approve these ${list.length} expectations against ${this.specFile}: `);
+    if (answer !== "approve") return { code: 2, data: { error: "not approved", approval: this.approvalStatus() } };
+    const lock = writeApproval(this.specFile, this.expectationsFile, this.lockFile, userInfo().username);
+    return { code: 0, data: { approval: "ok", lock } };
+  }
+
   /** LLM hooks for the crawler; filled in by the LLM layer when configured. */
   protected async exploreHooks(_role: string): Promise<Pick<Parameters<typeof crawlRole>[0], "resolver" | "plan">> {
     return {};
@@ -264,6 +329,7 @@ export class Engine {
       this.applyTestResults(results, false);
     } else if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`testgraph ${f.source}\``);
     else if (v.kind === "matrix") await this.matrix({ role: v.role, method: v.method, path: v.path });
+    else if (v.kind === "spec") await this.spec();
     else if (v.kind === "explore") await this.explore(f.type === "unreachable" ? undefined : [v.role]);
     else throw new Error(`verify for ${v.kind} findings is not available yet`);
     const after = this.store.readState().findings.find((x) => x.id === id)!;
@@ -322,5 +388,7 @@ export class Engine {
     return existsSync(join(this.store.root, rel));
   }
 }
+
+const count = (xs: string[]) => xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
 
 const pick = (f: Finding) => ({ id: f.id, type: f.type, severity: f.severity, title: f.title, detail: f.detail, role: f.role, flaky: f.flaky, triage: f.triage });
