@@ -1,0 +1,1701 @@
+{
+  "role": "client",
+  "start": "413a9d8ee6c0f85f",
+  "states": [
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "413a9d8ee6c0f85f",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/"
+        }
+      ],
+      "role": "client",
+      "route": "/",
+      "title": "FixIt Portal",
+      "url": "/"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "PUT",
+              "path": "/api/billing",
+              "status": 200
+            }
+          ],
+          "destructive": false,
+          "effect": "Individual",
+          "fields": [
+            {
+              "key": "customer-type",
+              "label": "Customer type",
+              "locator": {
+                "by": "role",
+                "name": "Customer type",
+                "value": "combobox"
+              },
+              "options": [
+                "Individual",
+                "Company"
+              ],
+              "required": true,
+              "type": "combobox"
+            },
+            {
+              "key": "email-invoices",
+              "label": "Email invoices",
+              "locator": {
+                "by": "role",
+                "name": "Email invoices",
+                "value": "switch"
+              },
+              "required": false,
+              "type": "switch"
+            }
+          ],
+          "id": "form:Save billing profile",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Save billing profile",
+          "outcome": "ok",
+          "target": "486124dd14a022e6",
+          "values": {
+            "customer-type": "Individual",
+            "email-invoices": "true"
+          }
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "PUT",
+              "path": "/api/billing",
+              "status": 400
+            }
+          ],
+          "destructive": false,
+          "fields": [
+            {
+              "key": "customer-type",
+              "label": "Customer type",
+              "locator": {
+                "by": "role",
+                "name": "Customer type",
+                "value": "combobox"
+              },
+              "options": [
+                "Individual",
+                "Company"
+              ],
+              "required": true,
+              "type": "combobox"
+            },
+            {
+              "key": "email-invoices",
+              "label": "Email invoices",
+              "locator": {
+                "by": "role",
+                "name": "Email invoices",
+                "value": "switch"
+              },
+              "required": false,
+              "type": "switch"
+            }
+          ],
+          "id": "form:Save billing profile#customer-type=Company",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Save billing profile",
+          "outcome": "blocked",
+          "target": "486124dd14a022e6",
+          "values": {
+            "companyName": "tg-240c99",
+            "customer-type": "Company",
+            "email-invoices": "true",
+            "inn": "1234567890"
+          }
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "486124dd14a022e6",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/billing"
+        }
+      ],
+      "role": "client",
+      "route": "/billing",
+      "title": "FixIt Portal",
+      "url": "/billing"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "3a603365aa6d7206",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/dashboard"
+        }
+      ],
+      "role": "client",
+      "route": "/dashboard",
+      "title": "FixIt Portal",
+      "url": "/dashboard"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "a76f00c785ef94a5",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/forbidden"
+        }
+      ],
+      "role": "client",
+      "route": "/forbidden",
+      "title": "FixIt Portal",
+      "url": "/forbidden"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "form:Sign in",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Sign in",
+          "outcome": "not_run",
+          "skipped": "login form (handled by auth)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "c8a901bd0adfe6cc",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/login"
+        }
+      ],
+      "role": "client",
+      "route": "/login",
+      "title": "FixIt Portal",
+      "url": "/login"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "f4ef14e4f7e11018",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/orders/1"
+        }
+      ],
+      "role": "client",
+      "route": "/orders/:id",
+      "title": "FixIt Portal",
+      "url": "/orders/1"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "POST",
+              "path": "/api/orders",
+              "status": 201
+            }
+          ],
+          "destructive": false,
+          "effect": "Boiler service",
+          "fields": [
+            {
+              "key": "product",
+              "label": "Product",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"product\"]"
+              },
+              "options": [
+                "Boiler service",
+                "Window repair",
+                "Plumbing check"
+              ],
+              "required": true,
+              "type": "select"
+            },
+            {
+              "key": "quantity",
+              "label": "Quantity",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"quantity\"]"
+              },
+              "max": 20,
+              "min": 0,
+              "required": true,
+              "type": "number"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"notes\"]"
+              },
+              "maxLength": 200,
+              "required": false,
+              "type": "textarea"
+            }
+          ],
+          "id": "form:Place order",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Place order",
+          "outcome": "ok",
+          "target": "f4ef14e4f7e11018",
+          "values": {
+            "notes": "tg-898116",
+            "product": "Boiler service",
+            "quantity": "1"
+          }
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "POST",
+              "path": "/api/orders",
+              "status": 201
+            }
+          ],
+          "destructive": false,
+          "effect": "Plumbing check",
+          "fields": [
+            {
+              "key": "product",
+              "label": "Product",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"product\"]"
+              },
+              "options": [
+                "Boiler service",
+                "Window repair",
+                "Plumbing check"
+              ],
+              "required": true,
+              "type": "select"
+            },
+            {
+              "key": "quantity",
+              "label": "Quantity",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"quantity\"]"
+              },
+              "max": 20,
+              "min": 0,
+              "required": true,
+              "type": "number"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"notes\"]"
+              },
+              "maxLength": 200,
+              "required": false,
+              "type": "textarea"
+            }
+          ],
+          "id": "form:Place order#product=Plumbing check",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Place order",
+          "outcome": "ok",
+          "target": "f4ef14e4f7e11018",
+          "values": {
+            "notes": "tg-2d1d3b",
+            "product": "Plumbing check",
+            "quantity": "1"
+          }
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "POST",
+              "path": "/api/orders",
+              "status": 201
+            }
+          ],
+          "destructive": false,
+          "effect": "Window repair",
+          "fields": [
+            {
+              "key": "product",
+              "label": "Product",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"product\"]"
+              },
+              "options": [
+                "Boiler service",
+                "Window repair",
+                "Plumbing check"
+              ],
+              "required": true,
+              "type": "select"
+            },
+            {
+              "key": "quantity",
+              "label": "Quantity",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"quantity\"]"
+              },
+              "max": 20,
+              "min": 0,
+              "required": true,
+              "type": "number"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"notes\"]"
+              },
+              "maxLength": 200,
+              "required": false,
+              "type": "textarea"
+            }
+          ],
+          "id": "form:Place order#product=Window repair",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Place order",
+          "outcome": "ok",
+          "target": "f4ef14e4f7e11018",
+          "values": {
+            "notes": "tg-3bbb7a",
+            "product": "Window repair",
+            "quantity": "1"
+          }
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "POST",
+              "path": "/api/orders",
+              "status": 201
+            }
+          ],
+          "destructive": false,
+          "effect": "Boiler service",
+          "fields": [
+            {
+              "key": "product",
+              "label": "Product",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"product\"]"
+              },
+              "options": [
+                "Boiler service",
+                "Window repair",
+                "Plumbing check"
+              ],
+              "required": true,
+              "type": "select"
+            },
+            {
+              "key": "quantity",
+              "label": "Quantity",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"quantity\"]"
+              },
+              "max": 20,
+              "min": 0,
+              "required": true,
+              "type": "number"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"notes\"]"
+              },
+              "maxLength": 200,
+              "required": false,
+              "type": "textarea"
+            }
+          ],
+          "id": "form:Place order#quantity=max(20)",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Place order",
+          "outcome": "ok",
+          "target": "f4ef14e4f7e11018",
+          "values": {
+            "notes": "tg-6112a2",
+            "product": "Boiler service",
+            "quantity": "20"
+          }
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "POST",
+              "path": "/api/orders",
+              "status": 500
+            }
+          ],
+          "destructive": false,
+          "fields": [
+            {
+              "key": "product",
+              "label": "Product",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"product\"]"
+              },
+              "options": [
+                "Boiler service",
+                "Window repair",
+                "Plumbing check"
+              ],
+              "required": true,
+              "type": "select"
+            },
+            {
+              "key": "quantity",
+              "label": "Quantity",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"quantity\"]"
+              },
+              "max": 20,
+              "min": 0,
+              "required": true,
+              "type": "number"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"notes\"]"
+              },
+              "maxLength": 200,
+              "required": false,
+              "type": "textarea"
+            }
+          ],
+          "id": "form:Place order#quantity=min(0)",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Place order",
+          "outcome": "error",
+          "target": "3731452af99ee345",
+          "values": {
+            "notes": "tg-a02b05",
+            "product": "Boiler service",
+            "quantity": "0"
+          }
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "3731452af99ee345",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/orders/new"
+        }
+      ],
+      "role": "client",
+      "route": "/orders/new",
+      "title": "FixIt Portal",
+      "url": "/orders/new"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders/1",
+          "id": "link:/orders/:id",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Order #1",
+            "value": "link"
+          },
+          "name": "Order #1",
+          "outcome": "ok",
+          "target": "f4ef14e4f7e11018"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders/new",
+          "id": "link:/orders/new",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "New order",
+            "value": "link"
+          },
+          "name": "New order",
+          "outcome": "ok",
+          "target": "3731452af99ee345"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "474bdfc68108244f",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/orders"
+        }
+      ],
+      "role": "client",
+      "route": "/orders",
+      "title": "FixIt Portal",
+      "url": "/orders"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "f97c35db396e8f60",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/requests/1"
+        }
+      ],
+      "role": "client",
+      "route": "/requests/:id",
+      "title": "FixIt Portal",
+      "url": "/requests/1"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "POST",
+              "path": "/api/requests",
+              "status": 201
+            }
+          ],
+          "destructive": false,
+          "effect": "tg-f204a9",
+          "fields": [
+            {
+              "key": "title",
+              "label": "Title",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"title\"]"
+              },
+              "maxLength": 80,
+              "minLength": 3,
+              "required": true,
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "label": "Description",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"description\"]"
+              },
+              "maxLength": 500,
+              "required": false,
+              "type": "textarea"
+            }
+          ],
+          "id": "form:Submit request",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Submit request",
+          "outcome": "ok",
+          "target": "f97c35db396e8f60",
+          "values": {
+            "description": "tg-f204a9",
+            "title": "tg-f204a9"
+          }
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        }
+      ],
+      "id": "df8ab719048ef2db",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/requests/new"
+        }
+      ],
+      "role": "client",
+      "route": "/requests/new",
+      "title": "FixIt Portal",
+      "url": "/requests/new"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "413a9d8ee6c0f85f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/billing",
+          "id": "link:/billing",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Billing",
+            "value": "link"
+          },
+          "name": "Billing",
+          "outcome": "ok",
+          "target": "486124dd14a022e6"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "3a603365aa6d7206"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "474bdfc68108244f"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "7ea1fc059f64e247"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests/1",
+          "id": "link:/requests/:id",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Request #1",
+            "value": "link"
+          },
+          "name": "Request #1",
+          "outcome": "ok",
+          "target": "f97c35db396e8f60"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests/new",
+          "id": "link:/requests/new",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "New request",
+            "value": "link"
+          },
+          "name": "New request",
+          "outcome": "ok",
+          "target": "df8ab719048ef2db"
+        }
+      ],
+      "id": "7ea1fc059f64e247",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/requests"
+        }
+      ],
+      "role": "client",
+      "route": "/requests",
+      "title": "FixIt Portal",
+      "url": "/requests"
+    }
+  ]
+}

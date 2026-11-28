@@ -12,6 +12,9 @@ import { loadExpectations } from "./spec/expectations.ts";
 import { launchBrowser } from "./auth/browser.ts";
 import { loginRoles } from "./auth/login.ts";
 import { runMatrix } from "./matrix/run.ts";
+import { crawlRole } from "./explore/crawl.ts";
+import { resetDb } from "./core/reset.ts";
+import { ANONYMOUS } from "./core/types.ts";
 import type { Expectation, MatrixCell } from "./core/types.ts";
 
 const SEVERITY = { high: 0, medium: 1, low: 2 } as const;
@@ -97,6 +100,99 @@ export class Engine {
     return { cells: res.cells.length, findings: res.findings.length, leaks };
   }
 
+  roleNames(cfg: TestGraphConfig): string[] {
+    return [ANONYMOUS, ...cfg.roles.map((r) => r.name)];
+  }
+
+  /** Crawl the UI per role (BFS), write graph/<role>.json, compare with the inventory. */
+  async explore(only?: string[]) {
+    const cfg = await this.config();
+    const inventory = await this.inventory();
+    const all = this.roleNames(cfg);
+    const roles = only?.length ? all.filter((r) => only.includes(r)) : all;
+    if (only?.some((r) => !all.includes(r))) throw new Error(`unknown role in ${only.join(",")}`);
+    const approved = await this.approvedExpectations();
+    const browser = await launchBrowser(cfg);
+    const results: Record<string, { states: number; actions: number; findings: number }> = {};
+    try {
+      await loginRoles(browser, cfg, this.store, cfg.roles.filter((r) => roles.includes(r.name)));
+      for (const role of roles) {
+        resetDb(cfg, this.store.root);
+        try {
+          const res = await crawlRole({
+            cfg,
+            root: this.store.root,
+            role,
+            storageState: role === ANONYMOUS ? undefined : this.store.authFile(role),
+            browser,
+            inventory,
+            approved,
+            ...(await this.exploreHooks(role)),
+          });
+          this.store.writeGraph(res.graph);
+          this.record("explore", res.findings, (f) => f.role === role);
+          results[role] = { states: res.graph.states.length, actions: res.graph.states.reduce((n, s) => n + s.actions.length, 0), findings: res.findings.length };
+        } catch (e) {
+          // never stop silently: a crashed crawl is a finding, the other roles still run
+          const msg = (e as Error).message.split("\n")[0]!;
+          this.record("explore", [{ id: `limit:crash:${role}`, type: "limit", source: "explore", role, title: `Exploring as ${role} crashed`, detail: msg, severity: "high", verify: { kind: "explore", role } }], (f) => f.role === role);
+          results[role] = { states: 0, actions: 0, findings: 1 };
+        }
+      }
+    } finally {
+      await browser.close();
+      resetDb(cfg, this.store.root);
+    }
+    const cov = this.coverageFromGraphs(inventory, all);
+    if (roles.length === all.length) {
+      const unreachable = inventory.routes.filter((r) => !cov.reached.has(r.path));
+      this.record(
+        "explore",
+        unreachable.map((r) => ({
+          id: `unreachable:${r.path}`,
+          type: "unreachable" as const,
+          source: "explore" as const,
+          title: `Route ${r.path} (${r.file}) was not reached under any role`,
+          detail: `Guard: ${JSON.stringify(r.guard)}. Either the route is dead code, its guard is wrong, or a fixture param is missing.`,
+          severity: "medium" as const,
+          verify: { kind: "explore" as const, role: ANONYMOUS },
+        })),
+        (f) => f.type === "unreachable",
+      );
+    }
+    this.update((s) => {
+      s.coverage.routes = { visited: inventory.routes.filter((r) => cov.reached.has(r.path)).length, total: inventory.routes.length };
+      s.coverage.actions = { covered: cov.covered, total: cov.total };
+      s.phases.explore = sha256(stableJson(all.map((r) => this.store.readGraph(r)?.states.map((x) => x.id)))).slice(0, 16);
+    });
+    return { roles: results, coverage: this.store.readState().coverage };
+  }
+
+  /** LLM hooks for the crawler; filled in by the LLM layer when configured. */
+  protected async exploreHooks(_role: string): Promise<Pick<Parameters<typeof crawlRole>[0], "resolver" | "plan">> {
+    return {};
+  }
+
+  coverageFromGraphs(inventory: Inventory, roles: string[]) {
+    const reached = new Set<string>();
+    let covered = 0;
+    let total = 0;
+    for (const r of roles) {
+      const g = this.store.readGraph(r);
+      if (!g) continue;
+      for (const s of g.states) {
+        reached.add(s.route);
+        for (const a of s.actions) {
+          if (a.skipped) continue;
+          total++;
+          if (a.outcome !== "not_run") covered++;
+        }
+      }
+    }
+    void inventory;
+    return { reached, covered, total };
+  }
+
   /** Re-run only the check that produced a finding. A finding is closed this way or by a full re-run. */
   async verify(id: string) {
     const f = this.store.readState().findings.find((x) => x.id === id);
@@ -104,6 +200,7 @@ export class Engine {
     const v = f.verify;
     if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`testgraph ${f.source}\``);
     if (v.kind === "matrix") await this.matrix({ role: v.role, method: v.method, path: v.path });
+    else if (v.kind === "explore") await this.explore(f.type === "unreachable" ? undefined : [v.role]);
     else throw new Error(`verify for ${v.kind} findings is not available yet`);
     const after = this.store.readState().findings.find((x) => x.id === id)!;
     return { id, status: after.status };

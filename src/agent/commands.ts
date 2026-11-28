@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Engine } from "../engine.ts";
+import { toMermaid } from "../explore/mermaid.ts";
 
 /** Exit codes: 0 ok, 1 gate failed / findings open, 2 usage or runtime error, 3 human required. */
 export interface CommandResult {
@@ -49,6 +50,28 @@ export const COMMANDS: Command[] = [
     async run(e) {
       const r = await e.matrix();
       return { code: r.leaks.length ? 1 : 0, data: r };
+    },
+  },
+  {
+    name: "explore",
+    description: "Crawl the UI under every role (or --role a,b), write testgraph/graph/<role>.json, record UI findings",
+    args: z.object({ role: z.string().optional() }),
+    mcp: true,
+    long: true,
+    async run(e, a) {
+      const r = await e.explore(typeof a.role === "string" ? a.role.split(",") : undefined);
+      return ok(r);
+    },
+  },
+  {
+    name: "graph",
+    description: "Print the explored graph of a role (--format json|mermaid)",
+    args: z.object({ role: z.string(), format: z.enum(["json", "mermaid"]).default("json") }),
+    mcp: true,
+    async run(e, a) {
+      const g = e.store.readGraph(a.role as string);
+      if (!g) return { code: 2, data: { error: `no graph for role ${a.role}; run explore first` } };
+      return ok(a.format === "mermaid" ? { role: g.role, mermaid: toMermaid(g) } : g);
     },
   },
   {

@@ -106,6 +106,8 @@ export const StateNodeSchema = z.object({
   title: z.string(),
   path: z.array(StepSchema),
   actions: z.array(ActionSchema),
+  /** seen only right after a destructive action; reflects data that a reset removes, so not explored */
+  transient: z.boolean().optional(),
 });
 export type StateNode = z.infer<typeof StateNodeSchema>;
 
