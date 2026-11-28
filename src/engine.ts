@@ -9,6 +9,7 @@ import { log } from "./core/log.ts";
 import { Store, stableJson } from "./core/store.ts";
 import type { Finding, Inventory, State, TestGraphConfig } from "./core/types.ts";
 import { scanProject } from "./scan/index.ts";
+import { DEFAULT_GUARDS } from "./scan/guards.ts";
 import { checkApproval } from "./spec/approval.ts";
 import { loadExpectations } from "./spec/expectations.ts";
 import { verifyEvidence } from "./spec/evidence.ts";
@@ -24,6 +25,10 @@ import { providerFromConfig, type LlmProvider } from "./llm/provider.ts";
 import { reportSummary, specToExpectations, triage } from "./llm/points.ts";
 import { PlanCache, llmResolver, planState } from "./explore/plans.ts";
 import { buildReport } from "./report.ts";
+import { generateMutants } from "./mutate/mutants.ts";
+import { runMutation } from "./mutate/run.ts";
+import { diffArtifacts, diffMarkdown, readGraphAt, readInventoryAt } from "./diff.ts";
+import { affected, changedFiles } from "./incremental.ts";
 import { loadFlows, type Flow } from "./flows/schema.ts";
 import { flowsSpec } from "./flows/generate.ts";
 import { deriveFlows } from "./flows/derive.ts";
@@ -539,6 +544,78 @@ export class Engine {
     return { steps: run, gate: this.gate(), approval: this.approvalStatus() };
   }
 
+  /**
+   * Mutation check: mutate guards / validation / zod refinements one at a time on a hot-reloading dev
+   * server (config mutation.command) and see whether the permission checks notice. Survivors are findings.
+   */
+  async mutate(kinds: string[] = ["guard", "validation", "zod"], onlyId?: string) {
+    const cfg = await this.config();
+    if (!cfg.mutation?.command) throw new Error("set mutation.command in testgraph/config.ts (a dev server with hot reload, {port} is replaced)");
+    const inventory = await this.inventory();
+    const port = cfg.mutation.port ?? 3999;
+    const all = generateMutants(this.projectDir, inventory, cfg.roles.map((r) => r.name), { ...DEFAULT_GUARDS, ...cfg.scan?.guards });
+    const mutants = all.filter((m) => (onlyId ? m.id === onlyId : kinds.includes(m.kind)));
+    // sessions are per host, so signing in against the main URL is valid for the dev server port too
+    await this.login();
+    const { request } = await import("playwright");
+    const r = await runMutation({ cfg, store: this.store, projectDir: this.projectDir, inventory, approved: await this.approvedExpectations(), request, mutants, command: cfg.mutation.command, port });
+    const ran = new Set(mutants.map((m) => `survived_mutation:${m.id}`));
+    this.record("mutation", r.survived, (f) => ran.has(f.id));
+    if (!onlyId) this.update((s) => void (s.phases.mutation = `${r.killed.length}/${mutants.length}`));
+    return { mutants: mutants.length, killed: r.killed.length, survived: r.survived.map((f) => f.id) };
+  }
+
+  /** Compare inventory and graphs with a git ref; list new actions that no generated test covers. */
+  async diff(base: string) {
+    const cfg = await this.config();
+    const inv = await this.inventory();
+    const roles = this.roleNames(cfg);
+    const tested = new Set<string>();
+    for (const id of this.testIds()) {
+      const m = /^test_failure:explore:([^:]+):([^:]+):(.+)$/.exec(id);
+      if (m) tested.add(`${m[1]} ${m[2]} ${m[3]}`);
+    }
+    const d = diffArtifacts(
+      { inv: readInventoryAt(this.store.root, base), graphs: Object.fromEntries(roles.map((r) => [r, readGraphAt(this.store.root, base, r)])) },
+      { inv, graphs: Object.fromEntries(roles.map((r) => [r, this.store.readGraph(r)])) },
+      tested,
+    );
+    const markdown = diffMarkdown(d, base);
+    writeText(this.store.path("results", "diff.md"), markdown);
+    return { base, ...d, markdown };
+  }
+
+  /** Re-check only what changed files can affect; files outside any route's module graph trigger a full run. */
+  async incremental(base: string) {
+    const cfg = await this.config();
+    const before = this.store.hasInventory() ? this.store.readInventory() : undefined;
+    const inventory = (await this.scan()).inventory;
+    const changed = changedFiles(this.store.root, base);
+    const hit = affected(this.store.root, this.projectDir, inventory, changed);
+    const newRoutes = inventory.routes.filter((r) => !before?.routes.some((b) => b.path === r.path)).map((r) => r.path);
+    const full = hit.unmapped.length > 0;
+    const routes = [...new Set([...hit.routes, ...newRoutes])];
+    const roles = full ? this.roleNames(cfg) : this.roleNames(cfg).filter((r) => routes.some((p) => this.store.readGraph(r)?.states.some((s) => s.route === p) ?? true));
+    if (full) await this.matrix();
+    else if (hit.endpoints.length || routes.length) {
+      const { request } = await import("playwright");
+      await this.login();
+      const targets = [...hit.endpoints, ...routes.map((p) => ({ method: "GET", path: p }))];
+      const res = await runMatrix({ cfg, store: this.store, inventory, request, approved: await this.approvedExpectations(), targets });
+      const key = (t: { method: string; path: string }) => `${t.method} ${t.path}`;
+      const tk = new Set(targets.map(key));
+      this.update((s) => applyFindings(s, "matrix", res.findings, (f) => f.verify?.kind === "matrix" && tk.has(key(f.verify))));
+    }
+    if (roles.length) await this.explore(roles.length === this.roleNames(cfg).length ? undefined : roles);
+    const ids = [...this.testIds()].filter((id) => full || routes.some((p) => id.includes(`:${p}:`)) || hit.endpoints.some((e) => id.endsWith(`:${e.method}:${e.path}`)));
+    let tests = 0;
+    if (ids.length && existsSync(this.store.path("playwright.config.ts"))) {
+      await this.generate();
+      tests = (await this.test(ids)).total;
+    }
+    return { changed, full, routes, endpoints: hit.endpoints.map((e) => `${e.method} ${e.path}`), roles, tests, gate: this.gate() };
+  }
+
   /** LLM hooks for the crawler; filled in by the LLM layer when configured. */
   protected async exploreHooks(_role: string): Promise<Pick<Parameters<typeof crawlRole>[0], "resolver" | "plan">> {
     // answers already in plans.json are reused even without an LLM, so re-runs need no LLM
@@ -578,6 +655,7 @@ export class Engine {
       this.applyTestResults(results, false);
     } else if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`testgraph ${f.source}\``);
     else if (v.kind === "matrix") await this.matrix({ role: v.role, method: v.method, path: v.path });
+    else if (v.kind === "mutation") await this.mutate([], v.mutant);
     else if (v.kind === "spec") {
       // the spec is matched against code and runtime, so refresh both first
       await this.scan();

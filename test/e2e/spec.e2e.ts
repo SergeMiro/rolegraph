@@ -22,7 +22,7 @@ describe("stage 5: spec expectations and approval", () => {
     const e = engine();
     expect(e.approvalStatus()).toBe("missing");
     // the test plays the human here; agents can only reach approve through the CLI, which refuses them
-    approve(e.specFile, e.expectationsFile, e.lockFile, "e2e-human");
+    approve(e.specFile, e.expectationsFile, e.lockFile, "e2e-human", e.flowsFile);
     expect(e.approvalStatus()).toBe("ok");
     await e.scan();
     const r = await e.spec();

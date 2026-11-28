@@ -6,7 +6,7 @@ import { fillTemplate } from "../core/paths.ts";
 import { resetDb } from "../core/reset.ts";
 import type { Store } from "../core/store.ts";
 import { ANONYMOUS, type Access, type Endpoint, type Expectation, type Inventory, type MatrixCell, type TestGraphConfig } from "../core/types.ts";
-import { expectedAccess } from "./expected.ts";
+import { expectedAccess, expectedPageAccess } from "./expected.ts";
 
 export const DANGEROUS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const DENY_REDIRECT = /login|signin|sign-in|forbidden|denied|unauthori/i;
@@ -65,6 +65,14 @@ export async function runMatrix(o: MatrixOptions): Promise<MatrixResult> {
       jobs.push({ role, endpoint: e, url: fillTemplate(e.path, params), kind: "vertical", session: role, file: role === ANONYMOUS ? undefined : store.authFile(role) });
     }
   }
+  // pages: every role opens every page (GET, no redirects followed)
+  for (const r of o.inventory.routes) {
+    const page = { method: "GET", path: r.path, file: r.file, guard: r.guard };
+    for (const role of roles) {
+      if (!want(role, page)) continue;
+      jobs.push({ role, endpoint: page, url: fillTemplate(r.path, params), kind: "page", session: role, file: role === ANONYMOUS ? undefined : store.authFile(role) });
+    }
+  }
   // horizontal: the peer (user B) of a role requests resources owned by the primary user (A)
   for (const r of cfg.roles) {
     if (!r.peer) continue;
@@ -85,7 +93,12 @@ export async function runMatrix(o: MatrixOptions): Promise<MatrixResult> {
   let dirty = false;
   for (const j of jobs) {
     const { method, path } = j.endpoint;
-    const base = j.kind === "horizontal" ? { expected: "deny" as const, source: "owner" as const } : expectedAccess(j.endpoint, j.role, approved);
+    const base =
+      j.kind === "horizontal"
+        ? { expected: "deny" as const, source: "owner" as const }
+        : j.kind === "page"
+          ? expectedPageAccess(j.endpoint, j.role, approved)
+          : expectedAccess(j.endpoint, j.role, approved);
     if (!j.url) {
       cells.push({ role: j.role, method, path, kind: j.kind, ...base, actual: -1 });
       findings.push({

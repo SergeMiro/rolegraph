@@ -192,6 +192,37 @@ export const COMMANDS: Command[] = [
     },
   },
   {
+    name: "mutate",
+    description: "Mutation check (guard/validation/zod): does any check notice when a guard or validation is removed?",
+    args: z.object({ kinds: z.string().optional() }),
+    mcp: true,
+    long: true,
+    async run(e, a) {
+      const r = await e.mutate(typeof a.kinds === "string" ? a.kinds.split(",") : undefined);
+      return { code: r.survived.length ? 1 : 0, data: r };
+    },
+  },
+  {
+    name: "diff",
+    description: "Routes, endpoints, permissions and UI actions added/removed/changed since a git ref (--base), plus untested new actions",
+    args: z.object({ base: z.string() }),
+    mcp: true,
+    async run(e, a) {
+      return ok(await e.diff(a.base as string));
+    },
+  },
+  {
+    name: "incremental",
+    description: "Re-check only the routes, endpoints, roles and tests that files changed since --base can affect",
+    args: z.object({ base: z.string() }),
+    mcp: true,
+    long: true,
+    async run(e, a) {
+      const r = await e.incremental(a.base as string);
+      return { code: r.gate.exitCode, data: r };
+    },
+  },
+  {
     name: "status",
     description: "Phases run, open findings by type, coverage, approval status, LLM usage",
     args: z.object({}),

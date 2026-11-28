@@ -6,7 +6,7 @@ import { fillTemplate } from "../core/paths.ts";
 import { stableJson, writeText, type Store } from "../core/store.ts";
 import { ANONYMOUS, type Action, type Expectation, type Graph, type Inventory, type StateNode, type Step, type TestGraphConfig } from "../core/types.ts";
 import { invalidCases } from "../explore/forms.ts";
-import { expectedAccess } from "../matrix/expected.ts";
+import { expectedAccess, expectedPageAccess } from "../matrix/expected.ts";
 import { DANGEROUS } from "../matrix/run.ts";
 
 const TEMPLATES = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "templates");
@@ -160,6 +160,14 @@ export function matrixSpec(cfg: TestGraphConfig, inv: Inventory, approved: Expec
     for (const role of roles) {
       if (expectedAccess(e, role, approved).expected !== "deny") continue;
       cells.push({ id: `api_leak:${role}:${e.method}:${e.path}`, role, peer: false, method: e.method, url, title: `${role} is denied ${e.method} ${e.path}` });
+    }
+  }
+  for (const page of inv.routes) {
+    const url = fillTemplate(page.path, params);
+    if (!url) continue;
+    for (const role of roles) {
+      if (expectedPageAccess(page, role, approved).expected !== "deny") continue;
+      cells.push({ id: `api_leak:${role}:GET:${page.path}`, role, peer: false, method: "GET", url, title: `${role} cannot open ${page.path}` });
     }
   }
   for (const r of cfg.roles) {

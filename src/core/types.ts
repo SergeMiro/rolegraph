@@ -31,8 +31,8 @@ export const MatrixCellSchema = z.object({
   path: z.string(),
   expected: AccessSchema,
   actual: z.number(),
-  /** vertical = role vs endpoint, horizontal = peer user B on user A's resource */
-  kind: z.enum(["vertical", "horizontal"]).default("vertical"),
+  /** vertical = role vs endpoint, page = role vs page (GET), horizontal = peer user B on user A's resource */
+  kind: z.enum(["vertical", "page", "horizontal"]).default("vertical"),
   source: z.enum(["spec", "guard", "owner", "none"]).default("none"),
   url: z.string().optional(),
 });
@@ -244,6 +244,8 @@ export interface TestGraphConfig {
     ignore?: string[];
   };
   browser?: { channel?: string; headless?: boolean };
+  /** mutation check: a dev server with hot reload, e.g. "next dev -p {port}" */
+  mutation?: { command: string; port?: number };
   llm?: {
     provider: "openai" | "anthropic";
     model?: string;

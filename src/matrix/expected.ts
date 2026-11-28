@@ -33,3 +33,11 @@ export function expectedAccess(endpoint: Endpoint, role: string, approved: Expec
   const a = accessFromGuard(endpoint.guard, role);
   return { expected: a, source: a === "unknown" ? "none" : "guard" };
 }
+
+/** Expected access to a page: approved expectations matching the route, then the page guard. */
+export function expectedPageAccess(route: { path: string; guard: Guard }, role: string, approved: Expectation[]): Pick<MatrixCell, "expected" | "source"> {
+  const exps = approved.filter((e) => e.match.route === route.path);
+  if (exps.length) return { expected: exps.some((e) => e.allowedRoles.includes(role)) ? "allow" : "deny", source: "spec" };
+  const a = accessFromGuard(route.guard, role);
+  return { expected: a, source: a === "unknown" ? "none" : "guard" };
+}

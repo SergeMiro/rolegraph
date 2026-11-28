@@ -1,0 +1,49 @@
+# TestGraph in CI: rebuilds the state from scratch, comments the diff on the PR, fails on any open finding.
+# Copy to .github/workflows/testgraph.yml and adapt the "start the app" steps.
+name: testgraph
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  testgraph:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: http://localhost:3000
+      TESTGRAPH_CHANNEL: chrome # Chrome is preinstalled on GitHub runners
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the diff needs the base branch
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Reset the database
+        run: npm run db:reset
+      - name: Start the app
+        run: |
+          npm run build
+          npm run start -- -p 3000 &
+          npx --yes wait-on http://localhost:3000 --timeout 120000
+      # state.json is never committed: CI rebuilds it, recomputes the approval lock from SPEC.md +
+      # expectations.yaml (+ flows.yaml), and the verdict comes from that alone.
+      - name: TestGraph (scan, matrix, explore, generate, test, spec, flows)
+        id: tg
+        run: npx testgraph ci > testgraph-ci.json || echo "failed=1" >> "$GITHUB_OUTPUT"
+      - name: Diff against the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          npx testgraph diff --base "origin/${{ github.base_ref }}" > testgraph-diff.json
+          node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("testgraph-diff.json","utf8")).markdown)' > testgraph-diff.md
+          npx testgraph report > /dev/null
+          cat testgraph/report.md >> testgraph-diff.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file testgraph-diff.md --edit-last || gh pr comment "${{ github.event.pull_request.number }}" --body-file testgraph-diff.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Gate
+        run: npx testgraph gate
