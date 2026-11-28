@@ -1,6 +1,6 @@
 import type { State } from "./types.ts";
 
-export type ApprovalStatus = "ok" | "missing" | "spec_changed" | "expectations_changed" | "not_required";
+export type ApprovalStatus = "ok" | "missing" | "spec_changed" | "expectations_changed" | "flows_changed" | "not_required";
 
 export interface GateResult {
   passed: boolean;

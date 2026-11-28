@@ -1,4 +1,6 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { applyFindings, openFindings } from "./core/findings.ts";
 import { computeGate, type ApprovalStatus, type GateResult } from "./core/gate.ts";
@@ -22,6 +24,9 @@ import { providerFromConfig, type LlmProvider } from "./llm/provider.ts";
 import { reportSummary, specToExpectations, triage } from "./llm/points.ts";
 import { PlanCache, llmResolver, planState } from "./explore/plans.ts";
 import { buildReport } from "./report.ts";
+import { loadFlows, type Flow } from "./flows/schema.ts";
+import { flowsSpec } from "./flows/generate.ts";
+import { deriveFlows } from "./flows/derive.ts";
 import { launchBrowser } from "./auth/browser.ts";
 import { loginRoles } from "./auth/login.ts";
 import { runMatrix } from "./matrix/run.ts";
@@ -97,8 +102,18 @@ export class Engine {
     return this.store.path("approval.lock.json");
   }
 
+  get flowsFile() {
+    return this.store.path("flows.yaml");
+  }
+
   approvalStatus(): ApprovalStatus {
-    return checkApproval(this.specFile, this.expectationsFile, this.lockFile);
+    return checkApproval(this.specFile, this.expectationsFile, this.lockFile, this.flowsFile);
+  }
+
+  /** Approved lifecycle flows (flows.yaml shares the approval lock with the expectations). */
+  async approvedFlows(): Promise<Flow[]> {
+    if (this.approvalStatus() !== "ok") return [];
+    return loadFlows(this.flowsFile, await this.config());
   }
 
   /** Mutate state.json under one read-modify-write. */
@@ -242,8 +257,52 @@ export class Engine {
     const inventory = await this.inventory();
     const graphs = this.roleNames(cfg).map((r) => this.store.readGraph(r)).filter((g) => g !== undefined);
     if (!graphs.length) throw new Error("no graphs; run `testgraph explore` first");
-    const files = generateTests(this.store, cfg, inventory, graphs, await this.approvedExpectations());
+    const fl = flowsSpec(await this.approvedFlows(), graphs, this.roleNames(cfg));
+    const files = generateTests(this.store, cfg, inventory, graphs, await this.approvedExpectations(), fl.spec);
+    this.record("flows", fl.findings, (f) => f.id.startsWith("flow:missing_action:"));
     return { files };
+  }
+
+  /** Run the lifecycle tests; every transition of flows.yaml must be executed by a passing path test. */
+  async flows() {
+    await this.config();
+    const flows = await this.approvedFlows();
+    if (!flows.length) return { flows: 0, approval: this.approvalStatus(), transitions: { covered: 0, total: 0 } };
+    await this.generate();
+    const results = await runTests(this.projectDir, { ids: this.flowTestIds() });
+    this.applyTestResults(results, false);
+    // positive path tests are "flow:<entity>:<a>b>c" (3 parts); negatives have a 4th part (the role)
+    const covered = new Set<string>();
+    for (const r of results) {
+      const parts = r.id.split(":");
+      if (r.status !== "passed" || parts.length !== 3) continue;
+      for (const n of parts[2]!.split(">")) covered.add(`${parts[1]}:${n}`);
+    }
+    const all = flows.flatMap((f) => f.transitions.map((t) => `${f.entity}:${t.name}`));
+    this.record(
+      "flows",
+      all.filter((k) => !covered.has(k)).map((k) => ({ id: `flow:uncovered:${k}`, type: "flow" as const, source: "flows" as const, title: `Lifecycle transition ${k} was not executed by a passing test`, detail: "See the failing flow test, or a missing action finding.", severity: "high" as const })),
+      (f) => f.id.startsWith("flow:uncovered:"),
+    );
+    this.update((s) => {
+      s.coverage.transitions = { covered: covered.size, total: all.length };
+      s.phases.flows = String(all.length);
+    });
+    const by = (st: TestOutcome["status"]) => results.filter((r) => r.status === st).length;
+    return { flows: flows.length, tests: results.length, passed: by("passed"), failed: by("failed"), transitions: { covered: covered.size, total: all.length } };
+  }
+
+  flowTestIds(): string[] {
+    return [...this.testIds()].filter((id) => id.startsWith("flow:"));
+  }
+
+  /** Draft flows.yaml from the graphs (no LLM): candidate transitions for the human to complete. */
+  async flowsDraft() {
+    const cfg = await this.config();
+    const graphs = this.roleNames(cfg).map((r) => this.store.readGraph(r)).filter((g) => g !== undefined);
+    const file = this.store.path("flows.draft.yaml");
+    writeText(file, deriveFlows(graphs));
+    return { file };
   }
 
   /** Run the generated suite; failed/flaky tests become findings, passing tests close their findings. */
@@ -311,7 +370,7 @@ export class Engine {
     const found = matchSpec(accepted, inventory, graphs, this.projectDir);
     this.update((s) => {
       applyFindings(s, "spec", found);
-      s.phases.spec = computeLock(this.specFile, this.expectationsFile).expectationsHash.slice(0, 16);
+      s.phases.spec = computeLock(this.specFile, this.expectationsFile, this.flowsFile).expectationsHash.slice(0, 16);
     });
     return { approval, matched: true, rejected: [], findings: found.length, byType: count(found.map((f) => f.type)) };
   }
@@ -388,8 +447,96 @@ export class Engine {
     }
     const answer = await ask(`\nType "approve" to approve these ${list.length} expectations against ${this.specFile}: `);
     if (answer !== "approve") return { code: 2, data: { error: "not approved", approval: this.approvalStatus() } };
-    const lock = writeApproval(this.specFile, this.expectationsFile, this.lockFile, userInfo().username);
+    if (existsSync(this.flowsFile)) {
+      const flows = loadFlows(this.flowsFile, await this.config());
+      w(`\nLifecycle flows (${flows.length}) from ${this.flowsFile}:`);
+      for (const f of flows) w(`• ${f.entity}: ${f.transitions.map((t) => `${t.role} ${t.name} (${t.from ?? "∅"} → ${t.to})`).join(", ")}`);
+    }
+    const lock = writeApproval(this.specFile, this.expectationsFile, this.lockFile, userInfo().username, this.flowsFile);
     return { code: 0, data: { approval: "ok", lock } };
+  }
+
+  /** Create testgraph/config.ts, AGENTS.md, CODEOWNERS and .gitignore entries. Never overwrites. */
+  init() {
+    const tpl = templatesDir();
+    const created: string[] = [];
+    const skipped: string[] = [];
+    const put = (src: string, dest: string) => {
+      const d = join(this.store.root, dest);
+      if (existsSync(d)) return skipped.push(dest);
+      mkdirSync(dirname(d), { recursive: true });
+      copyFileSync(join(tpl, src), d);
+      created.push(dest);
+    };
+    put("config.ts", "testgraph/config.ts");
+    const agents = join(this.store.root, "AGENTS.md");
+    if (!existsSync(agents)) put("AGENTS.md", "AGENTS.md");
+    else if (!readFileSync(agents, "utf8").includes("TestGraph")) put("AGENTS.md", "testgraph/AGENTS.testgraph.md"); // merge by hand
+    else skipped.push("AGENTS.md");
+    put("CODEOWNERS", ".github/CODEOWNERS");
+    put("hooks/testgraph-stop.mjs", "testgraph/hooks/testgraph-stop.mjs");
+    const gi = join(this.store.root, ".gitignore");
+    const lines = ["testgraph/state.json", "testgraph/.auth", "testgraph/.jobs", "testgraph/results", "test-results"];
+    const have = existsSync(gi) ? readFileSync(gi, "utf8") : "";
+    const add = lines.filter((l) => !have.split("\n").includes(l));
+    if (add.length) appendFileSync(gi, (have && !have.endsWith("\n") ? "\n" : "") + "# testgraph\n" + add.join("\n") + "\n");
+    return { created, skipped, gitignore: add, next: "Edit testgraph/config.ts, then run `testgraph doctor`." };
+  }
+
+  /** Environment check: config, app reachable, browser, sign-in per role, DB reset, Playwright test runner. */
+  async doctor() {
+    const checks: { name: string; ok: boolean; detail?: string }[] = [];
+    const check = async (name: string, fn: () => Promise<string | void>) => {
+      try {
+        checks.push({ name, ok: true, detail: (await fn()) ?? undefined });
+      } catch (e) {
+        checks.push({ name, ok: false, detail: (e as Error).message.split("\n")[0] });
+      }
+    };
+    let cfg: TestGraphConfig | undefined;
+    await check("config", async () => {
+      cfg = await this.config();
+      return `${cfg.roles.length} roles, ${cfg.baseUrl}`;
+    });
+    if (!cfg) return { ok: false, checks };
+    const c = cfg;
+    await check("app reachable", async () => {
+      const r = await fetch(c.baseUrl, { signal: AbortSignal.timeout(10_000) });
+      return `HTTP ${r.status}`;
+    });
+    await check("db reset", async () => {
+      if (!resetDb(c, this.store.root)) throw new Error("no reset hook in config: dangerous requests cannot be isolated");
+      const r = await fetch(c.baseUrl, { signal: AbortSignal.timeout(10_000) });
+      return `ok, app answers HTTP ${r.status} after reset`;
+    });
+    await check("browser + sign-in", async () => (await this.login()).join(", "));
+    await check("@playwright/test in the app", async () => {
+      if (!existsSync(join(this.projectDir, "node_modules", "@playwright", "test"))) throw new Error("install @playwright/test in the app to run generated tests");
+    });
+    checks.push({ name: "llm", ok: true, detail: (await this.llm()) ? "configured" : "off (optional)" });
+    return { ok: checks.every((x) => x.ok), checks };
+  }
+
+  /**
+   * Rebuild everything from scratch, as CI does: state.json is deleted first, so a hand-edited state
+   * cannot change the verdict. The approval lock is recomputed from SPEC.md and expectations.yaml.
+   */
+  async ci(skip: string[] = []) {
+    rmSync(this.store.stateFile, { force: true });
+    const run: string[] = [];
+    const step = async (name: string, fn: () => Promise<unknown>) => {
+      if (skip.includes(name)) return;
+      await fn();
+      run.push(name);
+    };
+    await step("scan", () => this.scan());
+    await step("matrix", () => this.matrix());
+    await step("explore", () => this.explore());
+    await step("generate", () => this.generate());
+    await step("test", () => this.test());
+    await step("spec", () => this.spec());
+    await step("flows", () => this.flows());
+    return { steps: run, gate: this.gate(), approval: this.approvalStatus() };
   }
 
   /** LLM hooks for the crawler; filled in by the LLM layer when configured. */
@@ -431,7 +578,12 @@ export class Engine {
       this.applyTestResults(results, false);
     } else if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`testgraph ${f.source}\``);
     else if (v.kind === "matrix") await this.matrix({ role: v.role, method: v.method, path: v.path });
-    else if (v.kind === "spec") await this.spec();
+    else if (v.kind === "spec") {
+      // the spec is matched against code and runtime, so refresh both first
+      await this.scan();
+      if (f.role) await this.explore([f.role]);
+      await this.spec();
+    }
     else if (v.kind === "explore") await this.explore(f.type === "unreachable" ? undefined : [v.role]);
     else throw new Error(`verify for ${v.kind} findings is not available yet`);
     const after = this.store.readState().findings.find((x) => x.id === id)!;
@@ -489,6 +641,12 @@ export class Engine {
   exists(rel: string) {
     return existsSync(join(this.store.root, rel));
   }
+}
+
+function templatesDir(): string {
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const d of [join(here, "..", "templates"), join(here, "templates")]) if (existsSync(join(d, "config.ts"))) return d;
+  throw new Error("templates/ not found");
 }
 
 const count = (xs: string[]) => xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});

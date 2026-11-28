@@ -29,6 +29,8 @@ const config: TestGraphConfig = {
       ],
     },
   },
+  // request 2 is in progress, request 3 closed: start there too so state-dependent buttons are explored
+  explore: { start: ["/requests/2", "/requests/3"] },
   scan: {
     guards: { requireRole: "args", requireUser: "authenticated", guardRole: "args", guardUser: "authenticated" },
   },

@@ -1161,6 +1161,145 @@
         {
           "apiCalls": [
             {
+              "method": "POST",
+              "path": "/api/requests/:id/close",
+              "status": 200
+            }
+          ],
+          "destructive": false,
+          "id": "button:Close request",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Close request",
+            "value": "button"
+          },
+          "name": "Close request",
+          "outcome": "ok",
+          "target": "400607f181cb03ce"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "902ca75d8a40a71b"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/admin/users",
+          "id": "link:/admin/users",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Users",
+            "value": "link"
+          },
+          "name": "Users",
+          "outcome": "ok",
+          "target": "9bdd68f2b492decb"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "766118a48f238c91"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dev/health",
+          "id": "link:/dev/health",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Health",
+            "value": "link"
+          },
+          "name": "Health",
+          "outcome": "ok",
+          "target": "195fbdf112ded999"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/orders",
+          "id": "link:/orders",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Orders",
+            "value": "link"
+          },
+          "name": "Orders",
+          "outcome": "ok",
+          "target": "5ca78bc342a99979"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "32ef57fd5a15cb56"
+        }
+      ],
+      "id": "c5ba80c05372137b",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/requests/2"
+        }
+      ],
+      "role": "admin",
+      "route": "/requests/:id",
+      "title": "FixIt Portal",
+      "url": "/requests/2"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [
+            {
               "method": "GET",
               "path": "/api/requests/export",
               "status": 200

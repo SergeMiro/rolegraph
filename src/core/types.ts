@@ -235,6 +235,8 @@ export interface TestGraphConfig {
     authHints?: string[];
   };
   explore?: {
+    /** extra start URLs, e.g. records in other states (/requests/2 is in progress) so their actions are seen */
+    start?: string[];
     maxStates?: number;
     maxDepth?: number;
     actionTimeoutMs?: number;

@@ -5,6 +5,7 @@ export default tseslint.config(
   { ignores: ["dist", "node_modules", "fixtures", "**/testgraph/tests"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  { files: ["**/*.mjs"], languageOptions: { globals: { process: "readonly", console: "readonly" } } },
   {
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],

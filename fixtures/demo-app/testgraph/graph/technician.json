@@ -471,21 +471,13 @@
       "path": [
         {
           "kind": "goto",
-          "url": "/requests/1"
-        },
-        {
-          "kind": "click",
-          "locator": {
-            "by": "role",
-            "name": "Take in work",
-            "value": "button"
-          }
+          "url": "/requests/2"
         }
       ],
       "role": "technician",
       "route": "/requests/:id",
       "title": "FixIt Portal",
-      "url": "/requests/1"
+      "url": "/requests/2"
     },
     {
       "actions": [

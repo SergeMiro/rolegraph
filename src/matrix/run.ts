@@ -28,6 +28,8 @@ export interface MatrixOptions {
   approved?: Expectation[];
   /** limit to these cells (verify) */
   only?: { role: string; method: string; path: string };
+  /** limit to these endpoints/pages, every role (mutation probes) */
+  targets?: { method: string; path: string }[];
 }
 
 export interface MatrixResult {
@@ -55,7 +57,8 @@ export async function runMatrix(o: MatrixOptions): Promise<MatrixResult> {
   interface Job { role: string; endpoint: Endpoint; url?: string; kind: MatrixCell["kind"]; session: string; file?: string }
   const jobs: Job[] = [];
   const want = (role: string, e: Pick<Endpoint, "method" | "path">) =>
-    !o.only || (o.only.role === role && o.only.method === e.method && o.only.path === e.path);
+    (!o.only || (o.only.role === role && o.only.method === e.method && o.only.path === e.path)) &&
+    (!o.targets || o.targets.some((t) => t.method === e.method && t.path === e.path));
   for (const e of o.inventory.endpoints) {
     for (const role of roles) {
       if (!want(role, e)) continue;

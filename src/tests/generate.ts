@@ -204,7 +204,7 @@ export function matrixSpec(cfg: TestGraphConfig, inv: Inventory, approved: Expec
 }
 
 /** Write every generated file. Same graph → byte-identical files. */
-export function generateTests(store: Store, cfg: TestGraphConfig, inv: Inventory, graphs: Graph[], approved: Expectation[]): string[] {
+export function generateTests(store: Store, cfg: TestGraphConfig, inv: Inventory, graphs: Graph[], approved: Expectation[], flowsSpecText?: string): string[] {
   const dir = store.path("tests");
   rmSync(dir, { recursive: true, force: true });
   const files: Record<string, string> = {
@@ -220,6 +220,7 @@ export function generateTests(store: Store, cfg: TestGraphConfig, inv: Inventory
   }
   const m = matrixSpec(cfg, inv, approved);
   if (m) files["tests/matrix.spec.ts"] = m;
+  if (flowsSpecText) files["tests/flows.spec.ts"] = flowsSpecText;
   for (const [f, body] of Object.entries(files)) writeText(store.path(f), body);
   return Object.keys(files).sort();
 }

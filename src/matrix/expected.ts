@@ -1,5 +1,4 @@
 import { ANONYMOUS, type Access, type Endpoint, type Expectation, type Guard, type MatrixCell } from "../core/types.ts";
-import { matchTemplate } from "../core/paths.ts";
 
 export function accessFromGuard(guard: Guard, role: string): Access {
   if (guard === "public") return "allow";
@@ -19,7 +18,8 @@ export function expectationsFor(endpoint: Pick<Endpoint, "method" | "path">, app
   return approved.filter((e) => {
     if (!e.match.endpoint) return false;
     const m = parseEndpointMatch(e.match.endpoint);
-    return (!m.method || m.method === endpoint.method) && (m.path === endpoint.path || matchTemplate(endpoint.path, [m.path]) === m.path);
+    // both sides are templates: compare them literally (/api/requests/export is not /api/requests/:id)
+    return (!m.method || m.method === endpoint.method) && m.path === endpoint.path;
   });
 }
 

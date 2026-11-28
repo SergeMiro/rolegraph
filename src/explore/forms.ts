@@ -173,6 +173,8 @@ export function satisfies(field: Field, value: string): boolean {
   if (field.minLength !== undefined && value.length < field.minLength) return false;
   if (field.maxLength !== undefined && value.length > field.maxLength) return false;
   if (field.pattern) {
+    // the pattern comes from the app's HTML; refuse absurd ones rather than risk a pathological regex
+    if (field.pattern.length > 300) return false;
     try {
       if (!new RegExp(`^(?:${field.pattern})$`, "v").test(value)) return false;
     } catch {

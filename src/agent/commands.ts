@@ -23,6 +23,36 @@ const ok = (data: unknown): CommandResult => ({ code: 0, data });
 
 export const COMMANDS: Command[] = [
   {
+    name: "init",
+    description: "Create testgraph/config.ts, AGENTS.md, CODEOWNERS and .gitignore entries (never overwrites)",
+    args: z.object({}),
+    mcp: false,
+    async run(e) {
+      return ok(e.init());
+    },
+  },
+  {
+    name: "doctor",
+    description: "Check the environment: app reachable, sign-in under every role, DB reset, browser, test runner",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      const r = await e.doctor();
+      return { code: r.ok ? 0 : 1, data: r };
+    },
+  },
+  {
+    name: "ci",
+    description: "Rebuild state from scratch (scan, matrix, explore, generate, test, spec) and return the gate verdict",
+    args: z.object({ skip: z.string().optional() }),
+    mcp: true,
+    long: true,
+    async run(e, a) {
+      const r = await e.ci(typeof a.skip === "string" ? a.skip.split(",") : []);
+      return { code: r.gate.exitCode, data: r };
+    },
+  },
+  {
     name: "scan",
     description: "Statically scan the Next.js app: routes, endpoints, server actions and their guards → testgraph/inventory.json",
     args: z.object({}),
@@ -112,6 +142,26 @@ export const COMMANDS: Command[] = [
     async run(e) {
       const r = await e.spec();
       return { code: r.approval === "ok" ? (r.findings ? 1 : 0) : 3, data: r };
+    },
+  },
+  {
+    name: "flows",
+    description: "Run the multi-role lifecycle tests from flows.yaml; every transition must be executed (gate)",
+    args: z.object({}),
+    mcp: true,
+    long: true,
+    async run(e) {
+      const r = await e.flows();
+      return { code: "failed" in r && r.failed ? 1 : 0, data: r };
+    },
+  },
+  {
+    name: "flows draft",
+    description: "Write testgraph/flows.draft.yaml with candidate lifecycle transitions derived from the graphs",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      return ok(await e.flowsDraft());
     },
   },
   {

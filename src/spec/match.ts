@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { NewFinding } from "../core/findings.ts";
-import { matchTemplate } from "../core/paths.ts";
 import type { Expectation, Graph, Inventory } from "../core/types.ts";
 import { parseEndpointMatch } from "../matrix/expected.ts";
 
@@ -22,7 +21,7 @@ export function textInSources(dir: string, text: string): boolean {
 
 const sameEndpoint = (m: string, method: string, path: string) => {
   const p = parseEndpointMatch(m);
-  return (!p.method || p.method === method) && (p.path === path || matchTemplate(path, [p.path]) === p.path);
+  return (!p.method || p.method === method) && p.path === path;
 };
 
 /**

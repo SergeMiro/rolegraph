@@ -172,6 +172,7 @@ export async function crawlRole(o: CrawlOptions): Promise<CrawlResult> {
     const url = fillTemplate(r.path, params);
     if (url && !starts.includes(url)) starts.push(url);
   }
+  for (const url of cfg.explore?.start ?? []) if (!starts.includes(url)) starts.push(url);
   for (const url of starts) {
     try {
       const res = await goto(url);

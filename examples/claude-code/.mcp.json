@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "testgraph": {
+      "command": "npx",
+      "args": ["--no-install", "testgraph-mcp"]
+    }
+  }
+}

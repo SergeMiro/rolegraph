@@ -1,7 +1,12 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Engine } from "../engine.ts";
 import { COMMANDS, findCommand, type CommandResult } from "./commands.ts";
+import { finishJob, readJob, startJob } from "./jobs.ts";
+
+const CLI_PATH = fileURLToPath(import.meta.url);
 
 /** Parse `cmd [sub] --flag value --bool` into a name and an args object. */
 export function parseArgv(argv: string[]): { name: string; args: Record<string, unknown>; cwd: string } {
@@ -28,10 +33,26 @@ export function parseArgv(argv: string[]): { name: string; args: Record<string, 
 export async function runCli(argv: string[]): Promise<CommandResult> {
   const { name, args, cwd } = parseArgv(argv);
   if (name === "help" || args.help) {
-    return { code: 0, data: { commands: COMMANDS.map((c) => ({ name: c.name, description: c.description })) } };
+    return { code: 0, data: { commands: [...COMMANDS.map((c) => ({ name: c.name, description: c.description })), { name: "job", description: "Status of a background job: job --id <id>" }] } };
+  }
+  if (name === "job") {
+    if (typeof args.id !== "string") return { code: 2, data: { error: "job needs --id" } };
+    try {
+      const j = readJob(cwd, args.id);
+      return { code: j.status === "failed" ? 2 : 0, data: j };
+    } catch (e) {
+      return { code: 2, data: { error: (e as Error).message } };
+    }
   }
   const cmd = findCommand(name);
   if (!cmd) return { code: 2, data: { error: `unknown command: ${name}` } };
+  if (args.background) {
+    delete args.background;
+    if (!cmd.long) return { code: 2, data: { error: `${name} is not a background command` } };
+    const argv = [...name.split(" "), ...Object.entries(args).flatMap(([k, v]) => [`--${k}`, String(v)])];
+    const job = startJob(cwd, CLI_PATH, argv);
+    return { code: 0, data: { jobId: job.id, status: job.status } };
+  }
   const parsed = cmd.args.safeParse(args);
   if (!parsed.success) return { code: 2, data: { error: `invalid arguments: ${parsed.error.message}` } };
   try {
@@ -41,9 +62,10 @@ export async function runCli(argv: string[]): Promise<CommandResult> {
   }
 }
 
-const isMain = process.argv[1] && /cli\.(js|ts)$/.test(process.argv[1]);
+const isMain = process.argv[1] !== undefined && realpathSync(process.argv[1]) === CLI_PATH;
 if (isMain) {
   const r = await runCli(process.argv.slice(2));
   process.stdout.write(JSON.stringify(r.data, null, 2) + "\n");
+  if (process.env.TESTGRAPH_JOB) finishJob(parseArgv(process.argv.slice(2)).cwd, process.env.TESTGRAPH_JOB, r.code, r.data);
   process.exitCode = r.code;
 }

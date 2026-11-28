@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node testgraph/hooks/testgraph-stop.mjs",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
