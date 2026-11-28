@@ -1,0 +1,39 @@
+import { existsSync, readFileSync } from "node:fs";
+import { z } from "zod";
+import { sha256 } from "../core/hash.ts";
+import { readJson, writeJson } from "../core/store.ts";
+import type { ApprovalStatus } from "../core/gate.ts";
+
+export const ApprovalLockSchema = z.object({
+  specHash: z.string(),
+  expectationsHash: z.string(),
+  approvedAt: z.string(),
+  approvedBy: z.string(),
+});
+export type ApprovalLock = z.infer<typeof ApprovalLockSchema>;
+
+export const hashText = (s: string) => sha256(s.replace(/\r\n/g, "\n"));
+
+export function computeLock(specFile: string, expectationsFile: string): Omit<ApprovalLock, "approvedAt" | "approvedBy"> {
+  return {
+    specHash: hashText(readFileSync(specFile, "utf8")),
+    expectationsHash: hashText(readFileSync(expectationsFile, "utf8")),
+  };
+}
+
+/** Write the lock. Only the human-facing CLI path may call this (see agent/commands.ts approve). */
+export function approve(specFile: string, expectationsFile: string, lockFile: string, approvedBy: string): ApprovalLock {
+  const lock: ApprovalLock = { ...computeLock(specFile, expectationsFile), approvedAt: new Date().toISOString(), approvedBy };
+  writeJson(lockFile, lock);
+  return lock;
+}
+
+/** Any change to the spec or to the expectations drops the approval. */
+export function checkApproval(specFile: string, expectationsFile: string, lockFile: string): ApprovalStatus {
+  if (!existsSync(expectationsFile) || !existsSync(specFile) || !existsSync(lockFile)) return "missing";
+  const lock = readJson(lockFile, ApprovalLockSchema);
+  const now = computeLock(specFile, expectationsFile);
+  if (now.specHash !== lock.specHash) return "spec_changed";
+  if (now.expectationsHash !== lock.expectationsHash) return "expectations_changed";
+  return "ok";
+}

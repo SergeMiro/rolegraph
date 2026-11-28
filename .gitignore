@@ -1,0 +1,11 @@
+node_modules
+dist
+*.log
+.env
+**/testgraph/state.json
+**/testgraph/.auth
+**/testgraph/.jobs
+**/testgraph/results
+fixtures/demo-app/.next
+fixtures/demo-app/data/*.db*
+coverage
