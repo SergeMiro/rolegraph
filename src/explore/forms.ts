@@ -33,6 +33,8 @@ export interface FillOptions {
 export interface FillResult {
   outcome: "ok" | "blocked" | "server_error";
   values: Record<string, string>;
+  /** every field met, dependent ones included, in discovery order */
+  fields: Field[];
   apiCalls: ApiCall[];
   errors: { field?: string; message: string }[];
 }
@@ -284,8 +286,8 @@ export async function fillForm(driver: FormDriver, opts: FillOptions): Promise<F
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     last = await driver.submit();
     allCalls.push(...last.apiCalls);
-    if (last.status === "success") return { outcome: "ok", values, apiCalls: allCalls, errors: [] };
-    if (last.status === "server_error") return { outcome: "server_error", values, apiCalls: allCalls, errors: last.errors };
+    if (last.status === "success") return { outcome: "ok", values, fields: [...byKey.values()], apiCalls: allCalls, errors: [] };
+    if (last.status === "server_error") return { outcome: "server_error", values, fields: [...byKey.values()], apiCalls: allCalls, errors: last.errors };
     if (!opts.resolver) break;
     let changed = false;
     for (const err of last.errors) {
@@ -307,5 +309,5 @@ export async function fillForm(driver: FormDriver, opts: FillOptions): Promise<F
     await fillVisible();
     if (!changed) break;
   }
-  return { outcome: "blocked", values, apiCalls: allCalls, errors: last.errors };
+  return { outcome: "blocked", values, fields: [...byKey.values()], apiCalls: allCalls, errors: last.errors };
 }

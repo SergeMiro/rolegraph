@@ -55,6 +55,8 @@ export const StepSchema = z.discriminatedUnion("kind", [
     kind: z.literal("form"),
     locator: LocatorSchema,
     values: z.record(z.string(), z.string()),
+    /** how to fill each key (type + locator), so the step replays without re-discovery */
+    fields: z.array(z.object({ key: z.string(), type: z.string(), locator: LocatorSchema })).optional(),
   }),
 ]);
 export type Step = z.infer<typeof StepSchema>;

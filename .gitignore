@@ -9,3 +9,5 @@ dist
 fixtures/demo-app/.next
 fixtures/demo-app/data/*.db*
 coverage
+**/test-results
+.tmp

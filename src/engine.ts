@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { applyFindings, openFindings } from "./core/findings.ts";
 import { computeGate, type ApprovalStatus, type GateResult } from "./core/gate.ts";
@@ -13,6 +13,8 @@ import { launchBrowser } from "./auth/browser.ts";
 import { loginRoles } from "./auth/login.ts";
 import { runMatrix } from "./matrix/run.ts";
 import { crawlRole } from "./explore/crawl.ts";
+import { generateTests } from "./tests/generate.ts";
+import { findingsOf, runTests, type TestOutcome } from "./tests/run.ts";
 import { resetDb } from "./core/reset.ts";
 import { ANONYMOUS } from "./core/types.ts";
 import type { Expectation, MatrixCell } from "./core/types.ts";
@@ -168,6 +170,64 @@ export class Engine {
     return { roles: results, coverage: this.store.readState().coverage };
   }
 
+  get projectDir() {
+    return join(this.store.root, this.cfg?.appDir ?? ".");
+  }
+
+  /** Generate Playwright specs from the graphs and the expected matrix. Deterministic. */
+  async generate() {
+    const cfg = await this.config();
+    const inventory = await this.inventory();
+    const graphs = this.roleNames(cfg).map((r) => this.store.readGraph(r)).filter((g) => g !== undefined);
+    if (!graphs.length) throw new Error("no graphs; run `testgraph explore` first");
+    const files = generateTests(this.store, cfg, inventory, graphs, await this.approvedExpectations());
+    return { files };
+  }
+
+  /** Run the generated suite; failed/flaky tests become findings, passing tests close their findings. */
+  async test(ids?: string[]) {
+    await this.config();
+    const results = await runTests(this.projectDir, { ids });
+    this.applyTestResults(results, !ids);
+    const by = (st: TestOutcome["status"]) => results.filter((r) => r.status === st).length;
+    return { total: results.length, passed: by("passed"), failed: by("failed"), flaky: by("flaky"), coverage: this.store.readState().coverage };
+  }
+
+  private applyTestResults(results: TestOutcome[], full: boolean) {
+    const ran = new Set(results.map((r) => r.id));
+    const passed = new Set(results.filter((r) => r.status === "passed").map((r) => r.id));
+    const failedIds = new Set(results.filter((r) => r.status !== "passed" && r.status !== "skipped").map((r) => r.id));
+    this.update((s) => {
+      applyFindings(s, "tests", findingsOf(results), (f) => full || ran.has(f.id));
+      // a passing re-check closes the finding with the same id, whatever check found it first
+      const now = new Date().toISOString();
+      for (const f of s.findings) {
+        if (f.status === "open" && passed.has(f.id) && !failedIds.has(f.id)) {
+          f.status = "fixed";
+          f.lastSeen = now;
+        }
+      }
+      if (full) {
+        const edges = results.filter((r) => r.id.startsWith("test_failure:explore:"));
+        const total = s.coverage.actions?.total ?? edges.length;
+        s.coverage.actions = { covered: new Set(edges.map((r) => r.id)).size, total };
+        s.phases.tests = String(results.length);
+      }
+    });
+  }
+
+  /** Ids of findings that have generated tests. */
+  testIds(): Set<string> {
+    const dir = this.store.path("tests");
+    const ids = new Set<string>();
+    if (!existsSync(dir)) return ids;
+    for (const f of readdirSync(dir)) {
+      if (!f.endsWith(".spec.ts")) continue;
+      for (const m of readFileSync(join(dir, f), "utf8").matchAll(/^test\("\[([^\]]+)\]/gm)) ids.add(m[1]!.replace(/\\"/g, '"'));
+    }
+    return ids;
+  }
+
   /** LLM hooks for the crawler; filled in by the LLM layer when configured. */
   protected async exploreHooks(_role: string): Promise<Pick<Parameters<typeof crawlRole>[0], "resolver" | "plan">> {
     return {};
@@ -198,8 +258,12 @@ export class Engine {
     const f = this.store.readState().findings.find((x) => x.id === id);
     if (!f) throw new Error(`no finding ${id}`);
     const v = f.verify;
-    if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`testgraph ${f.source}\``);
-    if (v.kind === "matrix") await this.matrix({ role: v.role, method: v.method, path: v.path });
+    if (this.testIds().has(id)) {
+      // the generated tests that carry this id are the re-check
+      const results = await runTests(this.projectDir, { ids: [id] });
+      this.applyTestResults(results, false);
+    } else if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`testgraph ${f.source}\``);
+    else if (v.kind === "matrix") await this.matrix({ role: v.role, method: v.method, path: v.path });
     else if (v.kind === "explore") await this.explore(f.type === "unreachable" ? undefined : [v.role]);
     else throw new Error(`verify for ${v.kind} findings is not available yet`);
     const after = this.store.readState().findings.find((x) => x.id === id)!;

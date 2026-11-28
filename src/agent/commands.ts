@@ -64,6 +64,26 @@ export const COMMANDS: Command[] = [
     },
   },
   {
+    name: "generate",
+    description: "Generate Playwright tests from the graphs and the permission matrix into testgraph/tests (deterministic)",
+    args: z.object({}),
+    mcp: true,
+    async run(e) {
+      return ok(await e.generate());
+    },
+  },
+  {
+    name: "test",
+    description: "Run the generated tests (JSON reporter, 3 retries); failures and flaky tests become findings",
+    args: z.object({}),
+    mcp: true,
+    long: true,
+    async run(e) {
+      const r = await e.test();
+      return { code: r.failed || r.flaky ? 1 : 0, data: r };
+    },
+  },
+  {
     name: "graph",
     description: "Print the explored graph of a role (--format json|mermaid)",
     args: z.object({ role: z.string(), format: z.enum(["json", "mermaid"]).default("json") }),

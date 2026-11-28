@@ -237,9 +237,10 @@ export async function crawlRole(o: CrawlOptions): Promise<CrawlResult> {
         const driver = new PlaywrightFormDriver(page, action.locator.value, net, timeout);
         const token = sha256(`${role}:${action.id}`).slice(0, 6);
         const r = await fillForm(driver, { token, overrides: action.values, resolver: o.resolver });
-        step = { kind: "form", locator: action.locator, values: r.values };
+        step = { kind: "form", locator: action.locator, values: r.values, fields: r.fields.map((f) => ({ key: f.key, type: f.type, locator: f.locator })) };
         repro.push(step);
         action.values = r.values;
+        action.fields = r.fields;
         calls = r.apiCalls;
         if (r.outcome === "blocked") {
           action.outcome = "blocked";

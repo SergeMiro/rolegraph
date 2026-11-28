@@ -209,6 +209,28 @@
               },
               "required": false,
               "type": "switch"
+            },
+            {
+              "key": "companyName",
+              "label": "Company name",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"companyName\"]"
+              },
+              "maxLength": 100,
+              "required": true,
+              "type": "text"
+            },
+            {
+              "key": "inn",
+              "label": "INN",
+              "locator": {
+                "by": "css",
+                "value": "main > form [name=\"inn\"]"
+              },
+              "pattern": "\\d{10}",
+              "required": true,
+              "type": "text"
             }
           ],
           "id": "form:Save billing profile#customer-type=Company",
