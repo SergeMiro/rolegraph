@@ -2,13 +2,13 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const $ = (id) => document.getElementById(id);
 const json = (v) => JSON.stringify(v, null, 2);
+const dur = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)}m` : `${(ms / 1000).toFixed(1)}s`);
 
 const data = await (await fetch("data/run.json")).json();
 const b = data.before;
 const cov = b.status.coverage;
 const tests = data.transcript.find((t) => t.cmd === "rolegraph test")?.out;
 
-// copy buttons
 for (const btn of document.querySelectorAll("[data-copy]")) {
   btn.addEventListener("click", async () => {
     await navigator.clipboard.writeText($(btn.dataset.copy).textContent);
@@ -17,23 +17,42 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
   });
 }
 
-// hero stats
+// hero terminal: the verdict before and after
+const byType = Object.entries(b.status.byType).map(([t, n]) => `${t} ×${n}`).join(" · ");
+const fixes = data.agent.filter((s) => s.step === "fix").length;
+const verified = data.agent.filter((s) => s.step === "verify");
+$("hero-term").innerHTML = [
+  `<div><span class="p">$</span> npx rolegraph ci</div>`,
+  `<div class="k">  ${cov.routes.visited}/${cov.routes.total} routes · ${cov.endpoints.checked} matrix cells · ${tests?.total ?? "?"} tests</div>`,
+  `<div class="bad">  ✗ gate failed · ${b.gate.open} open · exit ${b.gate.exitCode}</div>`,
+  `<div class="k">  ${esc(byType)}</div>`,
+  `<div class="gap"></div>`,
+  `<div><span class="p">$</span> npx rolegraph next <span class="k"># the agent fixes ${fixes} things</span></div>`,
+  `<div><span class="p">$</span> npx rolegraph verify --id … <span class="k">×${verified.length}</span></div>`,
+  `<div class="good">  ✓ ${verified.filter((s) => /→ fixed$/.test(s.detail)).length}/${verified.length} fixed</div>`,
+  `<div class="gap"></div>`,
+  `<div><span class="p">$</span> npx rolegraph ci</div>`,
+  `<div class="${data.after.gate.passed ? "good" : "bad"}">  ${data.after.gate.passed ? "✓ gate passed" : "✗ gate failed"} · ${data.after.gate.open} open · exit ${data.after.gate.exitCode}</div>`,
+].join("");
+
 const stat = (value, label, cls = "") => `<div class="stat ${cls}"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
 $("stats").innerHTML = [
   stat(`${cov.routes.visited}/${cov.routes.total}`, "routes visited"),
-  stat(`${cov.actions.covered}/${cov.actions.total}`, "UI actions executed"),
-  stat(`${cov.endpoints.checked}/${cov.endpoints.total}`, "role × endpoint cells"),
+  stat(`${cov.actions.covered}/${cov.actions.total}`, "UI actions tested"),
+  stat(`${cov.endpoints.checked}`, "role × endpoint checks"),
   tests ? stat(tests.total, `generated tests, ${tests.failed} failing`) : "",
   stat(b.gate.open, "findings in the first run", "bad"),
-  stat(data.after.gate.passed ? "passed" : "failed", "gate after the agent's fixes", data.after.gate.passed ? "good" : "bad"),
+  stat(data.after.gate.passed ? "passed" : "failed", "gate after the fixes", data.after.gate.passed ? "good" : "bad"),
 ].join("");
 
 $("spec").textContent = data.spec;
+$("run-meta").textContent = `${dur(data.durationMs)} total · ${data.browser}`;
 
 // terminal
 $("terminal").innerHTML = data.transcript
   .map(
-    (t, i) => `<button class="cmd" type="button" aria-expanded="false" aria-controls="out${i}"><span><span class="p">$</span> ${esc(t.cmd)}</span><span class="ms">${(t.ms / 1000).toFixed(1)}s</span></button><pre class="out" id="out${i}" hidden>${esc(json(t.out))}</pre>`,
+    (t, i) =>
+      `<button class="cmd" type="button" aria-expanded="false" aria-controls="out${i}"><span><span class="p">$</span> ${esc(t.cmd)}</span><span class="ms${t.ms > 60000 ? " slow" : ""}">${dur(t.ms)}</span></button><pre class="out" id="out${i}" hidden>${esc(json(t.out))}</pre>`,
   )
   .join("");
 $("terminal").addEventListener("click", (e) => {
@@ -45,8 +64,7 @@ $("terminal").addEventListener("click", (e) => {
 });
 
 // role graphs
-const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
-mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "strict", flowchart: { htmlLabels: true }, maxEdges: 2000 });
+let mermaid;
 let renderSeq = 0;
 let showNav = false;
 let currentRole;
@@ -55,14 +73,12 @@ function foldNav(src) {
   const lines = src.trimEnd().split("\n");
   const edge = /^ {2}(s\d+) (-->|-\.->)\|"([^"]*)"\| (s\d+)$/;
   const states = lines.filter((l) => /^ {2}s\d+\[/.test(l)).length;
-  const from = new Map();
+  const count = new Map();
   for (const l of lines) {
     const m = edge.exec(l);
-    if (!m || m[2] !== "-->") continue;
-    const key = `${m[3]}→${m[4]}`;
-    from.set(key, (from.get(key) ?? 0) + 1);
+    if (m && m[2] === "-->") count.set(`${m[3]}→${m[4]}`, (count.get(`${m[3]}→${m[4]}`) ?? 0) + 1);
   }
-  const nav = new Set([...from].filter(([, n]) => states >= 4 && n >= Math.max(3, states / 2)).map(([k]) => k));
+  const nav = new Set([...count].filter(([, n]) => states >= 4 && n >= Math.max(3, states / 2)).map(([k]) => k));
   const kept = lines.filter((l) => {
     const m = edge.exec(l);
     return !m || m[2] !== "-->" || !nav.has(`${m[3]}→${m[4]}`);
@@ -74,13 +90,22 @@ async function showRole(role) {
   for (const t of $("role-tabs").children) t.setAttribute("aria-selected", String(t.dataset.role === role));
   const g = data.graphs.find((x) => x.role === role);
   const folded = foldNav(g.mermaid);
-  $("graph").textContent = "Rendering…";
   $("nav-note").innerHTML = folded.nav.length
-    ? `Menu links on most pages (${esc(folded.nav.join(", "))}) are ${showNav ? "shown" : "hidden"}. <button type="button" id="nav-toggle">${showNav ? "Hide" : "Show"} them</button>`
+    ? `Menu links on most pages (${esc(folded.nav.join(", "))}) are ${showNav ? "shown" : "folded"}.<button type="button" id="nav-toggle">${showNav ? "Fold" : "Show"} them</button>`
     : "";
+  $("graph").textContent = "Rendering…";
   try {
-    const { svg } = await mermaid.render(`g${++renderSeq}`, showNav ? g.mermaid : folded.src);
+    mermaid ??= (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+    mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict", flowchart: { htmlLabels: true, curve: "basis" }, maxEdges: 2000 });
+    // a node shows its route and the concrete URL; say it once when they are equal
+    const src = (showNav ? g.mermaid : folded.src).replace(/\["([^"<]*)<br\/>\1"\]/g, '["$1"]');
+    const { svg } = await mermaid.render(`g${++renderSeq}`, src);
     $("graph").innerHTML = svg;
+    // keep labels readable: natural size up to 1100px, scroll on small screens instead of shrinking
+    const el = $("graph").querySelector("svg");
+    const natural = el.viewBox.baseVal?.width || 800;
+    el.style.maxWidth = "none";
+    el.style.width = `${Math.min(natural, 1100)}px`;
   } catch (err) {
     $("graph").innerHTML = `<pre>${esc(g.mermaid)}</pre>`;
     console.error(err);
@@ -98,16 +123,16 @@ async function showRole(role) {
     .join("");
 }
 $("role-tabs").innerHTML = data.graphs
-  .map((g) => `<button type="button" role="tab" data-role="${esc(g.role)}">${esc(g.role)} <span class="kind">${g.states.length} states</span></button>`)
+  .map((g) => `<button type="button" role="tab" data-role="${esc(g.role)}">${esc(g.role)}<span class="n">${g.states.length}</span></button>`)
   .join("");
+$("role-tabs").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-role]");
+  if (t) showRole(t.dataset.role);
+});
 $("nav-note").addEventListener("click", (e) => {
   if (e.target.id !== "nav-toggle") return;
   showNav = !showNav;
   showRole(currentRole);
-});
-$("role-tabs").addEventListener("click", (e) => {
-  const t = e.target.closest("[data-role]");
-  if (t) showRole(t.dataset.role);
 });
 
 // matrix
@@ -138,7 +163,7 @@ function renderMatrix() {
     list
       .map(
         (r) =>
-          `<tr><th scope="row">${r.kind === "page" ? '<span class="kind">page</span> ' : `<span class="kind">${esc(r.method)}</span> `}${esc(r.path)}</th>${roles
+          `<tr><th scope="row" title="${esc(`${r.kind === "page" ? "page" : r.method} ${r.path}`)}"><span class="m">${r.kind === "page" ? "page" : esc(r.method)}</span>${esc(r.path)}</th>${roles
             .map((role) => {
               const c = r.cells[role];
               if (!c) return `<td class="c na">—</td>`;
@@ -150,7 +175,7 @@ function renderMatrix() {
       .join("") +
     "</tbody>";
 }
-const filters = [["all", "All"], ["api", "API endpoints"], ["page", "Pages"], ["leaks", "Leaks only"]];
+const filters = [["all", "All"], ["api", "API"], ["page", "Pages"], ["leaks", "Leaks only"]];
 $("matrix-filters").innerHTML = filters.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join("");
 $("matrix-filters").addEventListener("click", (e) => {
   const t = e.target.closest("[data-f]");
@@ -160,40 +185,41 @@ $("matrix-filters").addEventListener("click", (e) => {
   renderMatrix();
 });
 renderMatrix();
-const owner = b.matrix.filter((c) => c.kind === "horizontal");
-$("owner-table").innerHTML =
-  `<thead><tr><th scope="col">role</th><th scope="col">request</th><th scope="col">expected</th><th scope="col">actual</th></tr></thead><tbody>` +
-  owner
-    .map((c) => {
-      const cls = cellClass(c);
-      return `<tr><td>second ${esc(c.role)}</td><td><code>${esc(c.method)} ${esc(c.url)}</code></td><td>${esc(c.expected)}</td><td class="c ${cls}">${esc(cls === "leak" ? `LEAK ${c.actual}` : c.actual)}</td></tr>`;
-    })
-    .join("") +
-  "</tbody>";
+$("owner-list").innerHTML = b.matrix
+  .filter((c) => c.kind === "horizontal")
+  .map((c) => {
+    const leak = cellClass(c) === "leak";
+    return `<div class="own${leak ? " leak" : ""}"><code>${esc(c.method)} ${esc(c.url)}</code><div class="r"><span>second ${esc(c.role)} · expected ${esc(c.expected)}</span><b>${leak ? `LEAK ${c.actual}` : c.actual}</b></div></div>`;
+  })
+  .join("");
 
 // findings
-const verdict = (g, label) =>
-  `<b>${g.passed ? "GATE PASSED" : "GATE FAILED"}</b> · exit ${g.exitCode} · ${esc(label)}${g.reasons.length ? `<br>${esc(g.reasons.join(" · "))}` : ""}`;
-$("verdict-before").className = `verdict ${b.gate.passed ? "pass" : "fail"}`;
-$("verdict-before").innerHTML = verdict(b.gate, "first run");
 $("findings-list").innerHTML = b.next.findings
   .map((f) => {
     const full = b.findings.find((x) => x.id === f.id) ?? f;
-    return `<article class="finding ${esc(full.severity)}"><div><span class="badge">${esc(full.type)}</span><span class="badge">${esc(full.severity)}</span>${full.role ? `<span class="badge">${esc(full.role)}</span>` : ""}</div><div class="t">${esc(full.title)}</div><div class="id">${esc(full.id)}</div>${full.detail ? `<div class="d">${esc(full.detail)}</div>` : ""}<div class="then">→ ${esc(f.then)}</div></article>`;
+    const lines = (full.detail ?? "").split("\n").filter((l) => l.trim());
+    const why = (lines[0] ?? "").replace(/^Error:\s*/, "");
+    const more = lines.length > 1 ? `<details><summary>Details</summary><pre>${esc(full.detail)}</pre></details>` : "";
+    return `<article class="finding ${esc(full.severity)}"><div class="badges"><span class="badge">${esc(full.type)}</span><span class="badge ${esc(full.severity)}">${esc(full.severity)}</span>${full.role ? `<span class="badge">${esc(full.role)}</span>` : ""}</div><div class="t">${esc(full.title)}</div><div class="id">${esc(full.id)}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}${more}<div class="then">$ rolegraph verify --id ${esc(full.id)}</div></article>`;
   })
   .join("");
 
 // agent loop
-$("agent-log").innerHTML = data.agent
-  .map((s) => {
-    const cls = s.step === "fix" ? "fix" : /→ fixed|passed/.test(s.detail) ? "fixed" : s.step === "verify" || s.step === "gate" ? "open" : "";
-    return `<li class="${cls}">${esc(s.step)}: ${esc(s.detail)}</li>`;
-  })
-  .join("");
-$("verdict-after").className = `verdict ${data.after.gate.passed ? "pass" : "fail"}`;
-$("verdict-after").innerHTML = verdict(data.after.gate, "clean CI run after the fixes (state.json deleted, everything rebuilt)");
+const fixList = data.agent.filter((s) => s.step === "fix");
+$("agent-loop").innerHTML = `
+  <div class="stage"><h3>1 · Fix <small>${fixList.length} changes</small></h3><ul>${fixList.map((s) => `<li>${esc(s.detail)}</li>`).join("")}</ul></div>
+  <div class="stage verify"><h3>2 · Verify <small>${verified.filter((s) => /→ fixed$/.test(s.detail)).length}/${verified.length} closed</small></h3><ul>${verified
+    .map((s) => `<li class="${/→ fixed$/.test(s.detail) ? "" : "open"}">${esc(s.detail.replace(/ → \w+$/, ""))}</li>`)
+    .join("")}</ul></div>
+  <div class="stage gate"><h3>3 · Gate</h3><p>A clean CI run: state.json deleted, everything rebuilt, the approval lock recomputed.</p><div class="big ${data.after.gate.passed ? "pass" : "fail"}">${data.after.gate.passed ? "PASSED" : "FAILED"}</div><p>exit ${data.after.gate.exitCode} · ${data.after.gate.open} open</p></div>`;
+const verdict = (id, g, label) => {
+  $(id).className = `verdict ${g.passed ? "pass" : "fail"}`;
+  $(id).innerHTML = `<b>${g.passed ? "✓ GATE PASSED" : "✗ GATE FAILED"}</b><span>${esc(label)} · exit ${g.exitCode}${g.reasons.length ? ` · ${esc(g.reasons.join(" · "))}` : " · 0 open"}</span>`;
+};
+verdict("verdict-before", b.gate, "first run");
+verdict("verdict-after", data.after.gate, "after the fixes");
 
-$("footer").innerHTML = `Recorded ${esc(new Date(data.recordedAt).toUTCString())} from commit <code>${esc(data.commit)}</code> (v${esc(data.version)}) in ${(data.durationMs / 60000).toFixed(1)} min ·
-  browser: ${esc(data.browser)} · LLM: ${esc(data.llm)}.<br>Regenerate with <code>node scripts/site-data.ts</code>. MIT License · <a href="https://github.com/SergeMiro/rolegraph">github.com/SergeMiro/rolegraph</a>`;
+$("footer").innerHTML = `Recorded ${esc(new Date(data.recordedAt).toUTCString())} from commit <code>${esc(data.commit)}</code> (v${esc(data.version)}) in ${dur(data.durationMs)} ·
+  browser: ${esc(data.browser)} · LLM: ${esc(data.llm)}.<br>Regenerate with <code>node scripts/site-data.ts</code> · MIT License · <a href="https://github.com/SergeMiro/rolegraph">github.com/SergeMiro/rolegraph</a>`;
 
 await showRole(data.graphs.find((g) => g.role === "client")?.role ?? data.graphs[0].role);

@@ -5,106 +5,159 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RoleGraph — did the agent build what the spec says, without leaking permissions?</title>
   <meta name="description" content="RoleGraph maps role → states → actions in a Next.js app, generates Playwright tests from it and returns a deterministic verdict. Demo run on an app with planted defects.">
+  <meta name="theme-color" content="#0b0f17">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0l8 8-8 8-8-8z%22 fill=%22%237c9cff%22/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0l8 8-8 8-8-8z%22 fill=%22%238b9dff%22/%3E%3C/svg%3E">
 </head>
 <body>
   <header class="top">
-    <a class="logo" href="#"><span class="mark" aria-hidden="true">◆</span> RoleGraph</a>
-    <nav>
-      <a href="#run">Demo run</a>
-      <a href="#graphs">Graphs</a>
-      <a href="#matrix">Matrix</a>
-      <a href="#findings">Findings</a>
-      <a href="#loop">Agent loop</a>
-      <a class="gh" href="https://github.com/SergeMiro/rolegraph">GitHub</a>
-    </nav>
+    <div class="top-in">
+      <a class="logo" href="#"><span class="mark" aria-hidden="true">◆</span> RoleGraph</a>
+      <nav aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#run">Run</a>
+        <a href="#graphs">Graphs</a>
+        <a href="#matrix">Matrix</a>
+        <a href="#findings">Findings</a>
+        <a href="#loop">Agent loop</a>
+      </nav>
+      <a class="gh" href="https://github.com/SergeMiro/rolegraph" aria-label="RoleGraph on GitHub">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Did the agent build what the spec says&nbsp;— <em>and do permissions leak?</em></h1>
-      <p class="lead">RoleGraph crawls a Next.js app under every role, builds a map <b>role → states → actions</b>,
-        checks every role against every endpoint, generates Playwright tests and returns a <b>deterministic verdict</b>.
-        An LLM is optional, and the agent being checked can't approve itself.</p>
-      <div class="cta">
-        <code class="install" id="install">npm i -D github:SergeMiro/rolegraph @playwright/test</code>
-        <button class="copy" data-copy="install" type="button">Copy</button>
-        <a class="button" href="#run">See a real run ↓</a>
+      <div class="hero-text">
+        <p class="eyebrow">For apps built by AI coding agents</p>
+        <h1>Did the agent build what the spec says&nbsp;— <em>and do permissions leak?</em></h1>
+        <p class="lead">RoleGraph crawls a Next.js app under every role, builds a map <b>role → states → actions</b>,
+          checks every role against every endpoint, generates Playwright tests and returns a <b>deterministic verdict</b>.
+          The LLM is optional, and the agent under test can't approve its own work.</p>
+        <div class="cta">
+          <div class="install"><code id="install">npm i -D github:SergeMiro/rolegraph @playwright/test</code>
+            <button class="copy" data-copy="install" type="button" aria-label="Copy install command">Copy</button></div>
+          <a class="button" href="#run">See a real run ↓</a>
+        </div>
       </div>
-      <div class="stats" id="stats"></div>
+      <div class="hero-card window" aria-label="Verdict before and after the agent's fixes">
+        <div class="bar"><i></i><i></i><i></i><span>demo-app — rolegraph</span></div>
+        <div class="body" id="hero-term"></div>
+      </div>
+    </section>
+
+    <div class="stats" id="stats"></div>
+
+    <section id="how">
+      <p class="eyebrow">How it works</p>
+      <h2>Three sources of truth, one verdict</h2>
+      <p class="sub">The spec (what was meant), the code (what was built) and the running app (what works). Any disagreement between them is a finding.</p>
+      <ol class="steps">
+        <li><b>scan</b><span>Routes, endpoints and the role guards in the code.</span></li>
+        <li><b>matrix</b><span>Every role, plus anonymous, against every endpoint and page. A second user against the first user's records.</span></li>
+        <li><b>explore</b><span>A crawler that clicks, fills and submits everything each role can reach.</span></li>
+        <li><b>generate · test</b><span>Deterministic Playwright tests, one per action, per form edge case and per denied cell.</span></li>
+        <li><b>spec</b><span>Claimed but missing, present but not allowed, built but not documented.</span></li>
+        <li><b>gate</b><span>Exit 0 only when nothing is open. Only code decides, never the LLM.</span></li>
+      </ol>
     </section>
 
     <section id="demo-app">
-      <h2>The demo app</h2>
-      <p>A small Next.js 16 app with four roles (client, technician, developer, admin) and six planted defects:
-        a <code>DELETE</code> endpoint with no role check, a client reading another client's order, a page the spec promises
-        but nobody built, an Export button shown to the wrong role, a 500 on quantity 0, and an INN field with a checksum
-        that only an LLM (or a fixture) can fill. Below is what RoleGraph did with it, recorded from a real run.</p>
+      <p class="eyebrow">The demo app</p>
+      <h2>Four roles, six planted defects</h2>
+      <p class="sub">A small Next.js 16 app (client, technician, developer, admin) with these planted defects:</p>
+      <ul class="defects">
+        <li><b>DELETE /api/users/:id</b> with no role check</li>
+        <li>A client can read <b>another client's order</b></li>
+        <li><b>/admin/reports</b> is in the spec but nobody built it</li>
+        <li>An <b>Export</b> button shown to technicians</li>
+        <li>A <b>500</b> when the order quantity is 0</li>
+        <li>An <b>INN</b> field with a checksum only an LLM can fill</li>
+      </ul>
       <details><summary>Show the spec (SPEC.md)</summary><pre id="spec" class="spec"></pre></details>
     </section>
 
     <section id="run">
-      <h2>1. The run</h2>
-      <p>Each command prints JSON only. Click a line to see its output.</p>
-      <div class="terminal" id="terminal"></div>
+      <p class="eyebrow">Step 1</p>
+      <h2>The run</h2>
+      <p class="sub">Every command prints JSON only. Tap a line to see what it returned.</p>
+      <div class="window">
+        <div class="bar"><i></i><i></i><i></i><span>recorded run · <span id="run-meta"></span></span></div>
+        <div class="terminal" id="terminal"></div>
+      </div>
     </section>
 
     <section id="graphs">
-      <h2>2. What each role can see and do</h2>
-      <p>One graph per role. A state is a route plus its set of actions; edges are clicks and form submissions.
-        <span class="legend"><i class="dash"></i> dashed = the action failed (✗), ⊘ = form could not be submitted.</span></p>
-      <div class="tabs" id="role-tabs" role="tablist"></div>
-      <p class="legend" id="nav-note"></p>
-      <div class="graph" id="graph"></div>
+      <p class="eyebrow">Step 2</p>
+      <h2>What each role can see and do</h2>
+      <p class="sub">One graph per role. A state is a route plus its set of actions; edges are clicks and form submissions.
+        A dashed edge means the action failed (✗); ⊘ means the form could not be submitted.</p>
+      <div class="tabs" id="role-tabs" role="tablist" aria-label="Role"></div>
+      <p class="note" id="nav-note"></p>
+      <div class="graph" id="graph" tabindex="0" aria-label="Role graph, scrollable"></div>
+      <p class="scroll-hint" aria-hidden="true">swipe the graph sideways →</p>
       <details><summary>States and actions of this role</summary><div id="states"></div></details>
     </section>
 
     <section id="matrix">
-      <h2>3. Role × endpoint matrix</h2>
-      <p>Every role (plus anonymous) against every API endpoint and page. Expected access comes from the guards in the
-        code and the human-approved spec expectations; actual is the HTTP status. Red cells are leaks.</p>
-      <div class="filters" id="matrix-filters"></div>
-      <div class="table-wrap"><table class="matrix" id="matrix-table"></table></div>
+      <p class="eyebrow">Step 3</p>
+      <h2>Role × endpoint matrix</h2>
+      <p class="sub">Expected access comes from the guards in the code and the human-approved spec expectations. Actual is the HTTP status.</p>
+      <div class="matrix-head">
+        <div class="filters" id="matrix-filters" role="group" aria-label="Filter rows"></div>
+        <div class="legend"><span class="chip allow">✓ allowed</span><span class="chip deny">✗ denied</span><span class="chip leak">LEAK</span></div>
+      </div>
+      <div class="table-wrap" tabindex="0" aria-label="Matrix, scrollable"><table class="matrix" id="matrix-table"></table></div>
       <h3>Owner checks</h3>
-      <p>A second user of the same role tries to reach user A's own records.</p>
-      <div class="table-wrap"><table class="owner" id="owner-table"></table></div>
+      <p class="sub">A second user with the same role tries to open user A's records.</p>
+      <div class="owner" id="owner-list"></div>
     </section>
 
     <section id="findings">
-      <h2>4. Findings</h2>
-      <p>Ids are derived from content, so one defect always has the same id. Each finding says how to re-check it.</p>
-      <div class="verdict" id="verdict-before"></div>
+      <p class="eyebrow">Step 4</p>
+      <h2>Findings</h2>
+      <p class="sub">Ids are derived from content, so a defect keeps the same id between runs. Each finding says how to re-check it.</p>
       <div class="findings" id="findings-list"></div>
     </section>
 
     <section id="loop">
-      <h2>5. The agent loop: next → fix → verify → gate</h2>
-      <p>An agent only follows <code>rolegraph next</code>. A finding closes only when its own check passes again.</p>
-      <ol class="loop" id="agent-log"></ol>
-      <div class="verdict" id="verdict-after"></div>
+      <p class="eyebrow">Step 5</p>
+      <h2>The agent loop</h2>
+      <p class="sub">The agent only follows <code>rolegraph next</code>. A finding closes only when its own check passes again.</p>
+      <div class="loop" id="agent-loop"></div>
+      <div class="compare">
+        <div class="verdict" id="verdict-before"></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="verdict" id="verdict-after"></div>
+      </div>
     </section>
 
-    <section id="how">
-      <h2>Use it in your project</h2>
-      <div class="cols">
-        <div>
+    <section id="use">
+      <p class="eyebrow">Use it</p>
+      <h2>In your project</h2>
+      <div class="cards">
+        <div class="card">
           <h3>CLI</h3>
-          <pre><code>npx rolegraph init     # config, AGENTS.md, CODEOWNERS, Stop hook
-npx rolegraph doctor   # app, browser, sign-in per role, DB reset
-npx rolegraph ci       # everything from scratch, then the gate
-npx rolegraph next     # what to fix first</code></pre>
+          <pre><code>npx rolegraph init
+npx rolegraph doctor
+npx rolegraph ci
+npx rolegraph next</code></pre>
+          <p>Config, AGENTS.md, CODEOWNERS and a Stop hook; a health check; everything from scratch plus the gate; what to fix first.</p>
         </div>
-        <div>
+        <div class="card">
           <h3>Agents</h3>
-          <p>Claude Code and Codex get every command as an MCP tool (<code>rolegraph-mcp</code>), except
-            <code>approve</code>. A Stop hook won't let the agent finish while the gate fails.</p>
+          <p>Claude Code and Codex get every command as an MCP tool (<code>rolegraph-mcp</code>) except <code>approve</code>.
+            A Stop hook blocks the agent from finishing while the gate fails.</p>
+        </div>
+        <div class="card">
           <h3>CI</h3>
-          <p>CI deletes <code>state.json</code> and rebuilds everything, recomputes the approval lock from the spec,
-            and CODEOWNERS protects <code>rolegraph/</code>.</p>
+          <p>CI deletes <code>state.json</code> and rebuilds everything, then recomputes the approval lock from the spec.
+            CODEOWNERS protects <code>rolegraph/</code>.</p>
         </div>
       </div>
-      <p class="limits">Scope: Next.js App Router + TypeScript. It shows that nothing the spec claims is missing and that
+      <p class="limits">Scope: Next.js App Router + TypeScript. RoleGraph checks that nothing the spec claims is missing and that
         permissions don't leak. It doesn't prove production readiness, races, load, or business logic the spec doesn't
         describe. <a href="https://github.com/SergeMiro/rolegraph#limitations">Limitations</a></p>
     </section>
