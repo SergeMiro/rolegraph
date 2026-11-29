@@ -1,7 +1,7 @@
 export type * from "./core/types.ts";
-import type { TestGraphConfig } from "./core/types.ts";
+import type { RoleGraphConfig } from "./core/types.ts";
 
-/** Identity helper for typed testgraph/config.ts files. */
-export function defineConfig(config: TestGraphConfig): TestGraphConfig {
+/** Identity helper for typed rolegraph/config.ts files. */
+export function defineConfig(config: RoleGraphConfig): RoleGraphConfig {
   return config;
 }

@@ -9,7 +9,7 @@ import {
   type Graph,
   type Inventory,
   type State,
-  type TestGraphConfig,
+  type RoleGraphConfig,
 } from "./types.ts";
 
 /** Sort object keys recursively so written JSON is byte-stable. Arrays keep their order. */
@@ -51,13 +51,13 @@ export function readJson<S extends z.ZodType>(file: string, schema: S): z.infer<
   return parsed.data;
 }
 
-/** All artifact paths of a checked project. `root` is the project dir containing testgraph/. */
+/** All artifact paths of a checked project. `root` is the project dir containing rolegraph/. */
 export class Store {
   readonly root: string;
   readonly dir: string;
   constructor(root: string) {
     this.root = resolve(root);
-    this.dir = join(this.root, "testgraph");
+    this.dir = join(this.root, "rolegraph");
   }
   path(...p: string[]): string {
     return join(this.dir, ...p);
@@ -78,9 +78,9 @@ export class Store {
     return this.path(".auth", `${role}${peer ? ".peer" : ""}.json`);
   }
 
-  async loadConfig(): Promise<TestGraphConfig> {
-    if (!existsSync(this.configFile)) throw new Error(`no config at ${this.configFile}; run \`testgraph init\``);
-    const mod = (await import(pathToFileURL(this.configFile).href)) as { default?: TestGraphConfig };
+  async loadConfig(): Promise<RoleGraphConfig> {
+    if (!existsSync(this.configFile)) throw new Error(`no config at ${this.configFile}; run \`rolegraph init\``);
+    const mod = (await import(pathToFileURL(this.configFile).href)) as { default?: RoleGraphConfig };
     const cfg = mod.default;
     if (!cfg || typeof cfg.baseUrl !== "string" || !Array.isArray(cfg.roles)) {
       throw new Error(`${this.configFile} must default-export a config with baseUrl and roles`);

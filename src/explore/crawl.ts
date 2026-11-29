@@ -4,7 +4,7 @@ import { sha256, stateHash } from "../core/hash.ts";
 import { log } from "../core/log.ts";
 import { fillTemplate, matchTemplate } from "../core/paths.ts";
 import { resetDb } from "../core/reset.ts";
-import type { Action, ApiCall, Expectation, Graph, Inventory, StateNode, Step, TestGraphConfig } from "../core/types.ts";
+import type { Action, ApiCall, Expectation, Graph, Inventory, StateNode, Step, RoleGraphConfig } from "../core/types.ts";
 import { accessFromGuard, expectedAccess } from "../matrix/expected.ts";
 import { NetCapture, PlaywrightFormDriver, clickAndSettle, dedupeCalls, settle, trackNetwork } from "./driver.ts";
 import { boundaryCases, fillForm, type Resolver } from "./forms.ts";
@@ -14,7 +14,7 @@ export const DEFAULT_IGNORE = ["^log ?out$", "^sign ?out$", "^logout$", "^вый
 const DESTRUCTIVE = /\b(delete|remove|destroy|drop|purge|erase)\b|удал/i;
 
 export interface CrawlOptions {
-  cfg: TestGraphConfig;
+  cfg: RoleGraphConfig;
   root: string;
   role: string;
   /** storageState file; undefined = anonymous */
@@ -382,5 +382,5 @@ function failure(role: string, route: string, what: string, title: string, detai
 }
 
 function limit(role: string, which: string, title: string): NewFinding {
-  return { id: `limit:${role}:${which}`, type: "limit", source: "explore", role, title, detail: "Raise the limit in testgraph/config.ts or accept the gap explicitly.", severity: "medium", verify: { kind: "explore", role } };
+  return { id: `limit:${role}:${which}`, type: "limit", source: "explore", role, title, detail: "Raise the limit in rolegraph/config.ts or accept the gap explicitly.", severity: "medium", verify: { kind: "explore", role } };
 }

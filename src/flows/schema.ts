@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { z } from "zod";
-import { ANONYMOUS, LocatorSchema, type TestGraphConfig } from "../core/types.ts";
+import { ANONYMOUS, LocatorSchema, type RoleGraphConfig } from "../core/types.ts";
 
 export const TransitionSchema = z.object({
   name: z.string().min(1),
@@ -27,7 +27,7 @@ export const FlowSchema = z.object({
 });
 export type Flow = z.infer<typeof FlowSchema>;
 
-export function loadFlows(file: string, cfg: TestGraphConfig): Flow[] {
+export function loadFlows(file: string, cfg: RoleGraphConfig): Flow[] {
   if (!existsSync(file)) return [];
   const list = z.array(FlowSchema).safeParse(parse(readFileSync(file, "utf8")) ?? []);
   if (!list.success) throw new Error(`invalid ${file}: ${list.error.message}`);
@@ -39,7 +39,7 @@ export function loadFlows(file: string, cfg: TestGraphConfig): Flow[] {
 }
 
 /** Semantic checks beyond the schema: known roles and states, a creating transition. */
-export function flowError(f: Flow, cfg: TestGraphConfig): string | undefined {
+export function flowError(f: Flow, cfg: RoleGraphConfig): string | undefined {
   const roles = new Set([ANONYMOUS, ...cfg.roles.map((r) => r.name)]);
   for (const t of f.transitions) {
     if (!roles.has(t.role)) return `${f.entity}.${t.name} uses unknown role ${t.role}`;

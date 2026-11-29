@@ -1,5 +1,5 @@
 {
-  "name": "testgraph",
+  "name": "rolegraph",
   "version": "0.1.0",
   "description": "Verify that an AI-built Next.js app really has the features its spec claims and that role permissions don't leak.",
   "license": "MIT",
@@ -9,9 +9,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SergeMiro/testgraph.git"
+    "url": "git+https://github.com/SergeMiro/rolegraph.git"
   },
-  "homepage": "https://github.com/SergeMiro/testgraph#readme",
+  "homepage": "https://github.com/SergeMiro/rolegraph#readme",
   "keywords": [
     "nextjs",
     "playwright",
@@ -23,8 +23,8 @@
     "e2e"
   ],
   "bin": {
-    "testgraph": "dist/cli.js",
-    "testgraph-mcp": "dist/mcp.js"
+    "rolegraph": "dist/cli.js",
+    "rolegraph-mcp": "dist/mcp.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

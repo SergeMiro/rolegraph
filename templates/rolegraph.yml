@@ -1,6 +1,6 @@
-# TestGraph in CI: rebuilds the state from scratch, comments the diff on the PR, fails on any open finding.
-# Copy to .github/workflows/testgraph.yml and adapt the "start the app" steps.
-name: testgraph
+# RoleGraph in CI: rebuilds the state from scratch, comments the diff on the PR, fails on any open finding.
+# Copy to .github/workflows/rolegraph.yml and adapt the "start the app" steps.
+name: rolegraph
 on:
   pull_request:
   push:
@@ -9,11 +9,11 @@ permissions:
   contents: read
   pull-requests: write
 jobs:
-  testgraph:
+  rolegraph:
     runs-on: ubuntu-latest
     env:
       APP_URL: http://localhost:3000
-      TESTGRAPH_CHANNEL: chrome # Chrome is preinstalled on GitHub runners
+      ROLEGRAPH_CHANNEL: chrome # Chrome is preinstalled on GitHub runners
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,18 +32,18 @@ jobs:
           npx --yes wait-on http://localhost:3000 --timeout 120000
       # state.json is never committed: CI rebuilds it, recomputes the approval lock from SPEC.md +
       # expectations.yaml (+ flows.yaml), and the verdict comes from that alone.
-      - name: TestGraph (scan, matrix, explore, generate, test, spec, flows)
+      - name: RoleGraph (scan, matrix, explore, generate, test, spec, flows)
         id: tg
-        run: npx testgraph ci > testgraph-ci.json || echo "failed=1" >> "$GITHUB_OUTPUT"
+        run: npx rolegraph ci > rolegraph-ci.json || echo "failed=1" >> "$GITHUB_OUTPUT"
       - name: Diff against the base branch
         if: github.event_name == 'pull_request'
         run: |
-          npx testgraph diff --base "origin/${{ github.base_ref }}" > testgraph-diff.json
-          node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("testgraph-diff.json","utf8")).markdown)' > testgraph-diff.md
-          npx testgraph report > /dev/null
-          cat testgraph/report.md >> testgraph-diff.md
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file testgraph-diff.md --edit-last || gh pr comment "${{ github.event.pull_request.number }}" --body-file testgraph-diff.md
+          npx rolegraph diff --base "origin/${{ github.base_ref }}" > rolegraph-diff.json
+          node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("rolegraph-diff.json","utf8")).markdown)' > rolegraph-diff.md
+          npx rolegraph report > /dev/null
+          cat rolegraph/report.md >> rolegraph-diff.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file rolegraph-diff.md --edit-last || gh pr comment "${{ github.event.pull_request.number }}" --body-file rolegraph-diff.md
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Gate
-        run: npx testgraph gate
+        run: npx rolegraph gate

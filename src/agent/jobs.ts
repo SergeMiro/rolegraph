@@ -17,7 +17,7 @@ export const JobSchema = z.object({
 });
 export type Job = z.infer<typeof JobSchema>;
 
-const dir = (root: string) => join(root, "testgraph", ".jobs");
+const dir = (root: string) => join(root, "rolegraph", ".jobs");
 
 /** Run a CLI command detached; returns at once with the job id. The child writes its result into the job file. */
 export function startJob(root: string, cliPath: string, argv: string[]): Job {
@@ -27,7 +27,7 @@ export function startJob(root: string, cliPath: string, argv: string[]): Job {
   const child = spawn(process.execPath, [cliPath, ...argv, "--cwd", root], {
     detached: true,
     stdio: ["ignore", "ignore", log],
-    env: { ...process.env, TESTGRAPH_JOB: id },
+    env: { ...process.env, ROLEGRAPH_JOB: id },
   });
   child.unref();
   const job: Job = { id, argv, status: "running", pid: child.pid, startedAt: new Date().toISOString() };

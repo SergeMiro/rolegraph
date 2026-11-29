@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Project, type SourceFile } from "ts-morph";
-import type { Endpoint, Inventory, Route, TestGraphConfig } from "../core/types.ts";
+import type { Endpoint, Inventory, Route, RoleGraphConfig } from "../core/types.ts";
 import { serverActions } from "./actions.ts";
 import {
   DEFAULT_AUTH_HINTS,
@@ -20,7 +20,7 @@ const METHOD_ORDER = new Map(HTTP_METHODS.map((m, i) => [m, i]));
 const SOURCE = /\.(tsx?|jsx?)$/;
 
 /** Static scan of a Next.js App Router project. Output is sorted so the JSON diff is readable. */
-export function scanProject(root: string, cfg: Pick<TestGraphConfig, "appDir" | "scan">): Inventory {
+export function scanProject(root: string, cfg: Pick<RoleGraphConfig, "appDir" | "scan">): Inventory {
   const projectDir = join(root, cfg.appDir ?? ".");
   const appDir = findAppDir(projectDir);
   if (!appDir) throw new Error(`no app/ or src/app/ directory in ${projectDir} (only the App Router is supported)`);
@@ -57,7 +57,7 @@ export function scanProject(root: string, cfg: Pick<TestGraphConfig, "appDir" | 
   const actions: Inventory["serverActions"] = [];
   const walk = (dir: string) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (e.name === "node_modules" || e.name.startsWith(".") || e.name === "testgraph") continue;
+      if (e.name === "node_modules" || e.name.startsWith(".") || e.name === "rolegraph") continue;
       const full = join(dir, e.name);
       if (e.isDirectory()) walk(full);
       else if (SOURCE.test(e.name) && !e.name.endsWith(".d.ts")) {

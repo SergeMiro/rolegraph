@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "testgraph": {
+    "rolegraph": {
       "command": "npx",
-      "args": ["--no-install", "testgraph-mcp"]
+      "args": ["--no-install", "rolegraph-mcp"]
     }
   }
 }

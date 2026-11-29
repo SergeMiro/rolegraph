@@ -13,9 +13,9 @@ const CLI = join(import.meta.dirname, "..", "src", "agent", "cli.ts");
 function project(): string {
   const root = mkdtempSync(join(tmpdir(), "tg-agent-"));
   mkdirSync(join(root, "app"), { recursive: true });
-  mkdirSync(join(root, "testgraph"), { recursive: true });
+  mkdirSync(join(root, "rolegraph"), { recursive: true });
   writeFileSync(join(root, "app", "page.tsx"), "export default function P() { return null }");
-  writeFileSync(join(root, "testgraph", "config.ts"), `export default { baseUrl: "http://localhost:1", roles: [{ name: "admin", login: { storageState: "s" } }] };\n`);
+  writeFileSync(join(root, "rolegraph", "config.ts"), `export default { baseUrl: "http://localhost:1", roles: [{ name: "admin", login: { storageState: "s" } }] };\n`);
   return root;
 }
 
@@ -62,8 +62,8 @@ describe("init", () => {
   it("creates config, AGENTS.md, CODEOWNERS, hook and gitignore lines without overwriting", () => {
     const root = mkdtempSync(join(tmpdir(), "tg-init-"));
     const r = new Engine(root).init();
-    expect(r.created.sort()).toEqual([".github/CODEOWNERS", "AGENTS.md", "testgraph/config.ts", "testgraph/hooks/testgraph-stop.mjs"]);
-    expect(readFileSync(join(root, ".gitignore"), "utf8")).toContain("testgraph/state.json");
+    expect(r.created.sort()).toEqual([".github/CODEOWNERS", "AGENTS.md", "rolegraph/config.ts", "rolegraph/hooks/rolegraph-stop.mjs"]);
+    expect(readFileSync(join(root, ".gitignore"), "utf8")).toContain("rolegraph/state.json");
     const again = new Engine(root).init();
     expect(again.created).toEqual([]);
     expect(again.gitignore).toEqual([]);

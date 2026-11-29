@@ -66,6 +66,6 @@ const isMain = process.argv[1] !== undefined && realpathSync(process.argv[1]) ==
 if (isMain) {
   const r = await runCli(process.argv.slice(2));
   process.stdout.write(JSON.stringify(r.data, null, 2) + "\n");
-  if (process.env.TESTGRAPH_JOB) finishJob(parseArgv(process.argv.slice(2)).cwd, process.env.TESTGRAPH_JOB, r.code, r.data);
+  if (process.env.ROLEGRAPH_JOB) finishJob(parseArgv(process.argv.slice(2)).cwd, process.env.ROLEGRAPH_JOB, r.code, r.data);
   process.exitCode = r.code;
 }

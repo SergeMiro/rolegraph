@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import type { Browser, Page } from "playwright";
 import { log } from "../core/log.ts";
 import type { Store } from "../core/store.ts";
-import type { LoginConfig, RoleConfig, TestGraphConfig } from "../core/types.ts";
+import type { LoginConfig, RoleConfig, RoleGraphConfig } from "../core/types.ts";
 
 /** A field key is a label, a name/id, or a placeholder. */
 async function fillField(page: Page, key: string, value: string) {
@@ -16,7 +16,7 @@ async function fillField(page: Page, key: string, value: string) {
 
 const CSS = { escape: (s: string) => s.replace(/[^a-zA-Z0-9_-]/g, (c) => `\\${c}`) };
 
-export async function loginOnce(browser: Browser, cfg: TestGraphConfig, login: LoginConfig, out: string, root: string): Promise<void> {
+export async function loginOnce(browser: Browser, cfg: RoleGraphConfig, login: LoginConfig, out: string, root: string): Promise<void> {
   mkdirSync(dirname(out), { recursive: true });
   if ("storageState" in login) {
     copyFileSync(resolve(root, login.storageState), out);
@@ -43,8 +43,8 @@ export async function loginOnce(browser: Browser, cfg: TestGraphConfig, login: L
   }
 }
 
-/** Sign in every role (and its peer) and save storageState files under testgraph/.auth/. */
-export async function loginRoles(browser: Browser, cfg: TestGraphConfig, store: Store, roles: RoleConfig[] = cfg.roles) {
+/** Sign in every role (and its peer) and save storageState files under rolegraph/.auth/. */
+export async function loginRoles(browser: Browser, cfg: RoleGraphConfig, store: Store, roles: RoleConfig[] = cfg.roles) {
   const done: string[] = [];
   for (const r of roles) {
     await loginOnce(browser, cfg, r.login, store.authFile(r.name), store.root);
@@ -58,6 +58,6 @@ export async function loginRoles(browser: Browser, cfg: TestGraphConfig, store: 
   return done;
 }
 
-export function hasAuth(store: Store, cfg: TestGraphConfig): boolean {
+export function hasAuth(store: Store, cfg: RoleGraphConfig): boolean {
   return cfg.roles.every((r) => existsSync(store.authFile(r.name)) && (!r.peer || existsSync(store.authFile(r.name, true))));
 }

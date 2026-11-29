@@ -12,7 +12,7 @@ export function draftFromInventory(inv: Inventory, roles: string[]): string {
   ];
   return (
     "# Draft generated from the code (guards). Fill `evidence` with verbatim spec quotes, fix roles,\n" +
-    "# then rename to expectations.yaml and ask a human to run `testgraph approve`.\n" +
+    "# then rename to expectations.yaml and ask a human to run `rolegraph approve`.\n" +
     stringify(entries)
   );
 }

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { stableJson } from "../src/core/store.ts";
 import { scanProject } from "../src/scan/index.ts";
 import { matcherToRegExp } from "../src/scan/guards.ts";
-import demoConfig from "../fixtures/demo-app/testgraph/config.ts";
+import demoConfig from "../fixtures/demo-app/rolegraph/config.ts";
 
 const DEMO = join(import.meta.dirname, "..", "fixtures", "demo-app");
 

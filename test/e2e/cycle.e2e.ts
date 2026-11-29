@@ -18,9 +18,9 @@ type Call = (cmd: string, args?: Record<string, string>) => Promise<{ code: numb
 
 /** The human part: approve the expectations and configure an LLM (here a local fake). */
 async function humanSetup(copy: DemoCopy, llmUrl: string) {
-  const cfg = join(copy.dir, "testgraph", "config.ts");
+  const cfg = join(copy.dir, "rolegraph", "config.ts");
   writeFileSync(cfg, readFileSync(cfg, "utf8").replace("  browser:", `  llm: { provider: "openai", model: "fake", baseUrl: ${JSON.stringify(llmUrl)} },\n  browser:`));
-  const tg = (f: string) => join(copy.dir, "testgraph", f);
+  const tg = (f: string) => join(copy.dir, "rolegraph", f);
   approve(join(copy.dir, "SPEC.md"), tg("expectations.yaml"), tg("approval.lock.json"), "e2e-human", tg("flows.yaml"));
   await copy.start();
 }
@@ -73,7 +73,7 @@ describe("stage 7: full agent cycle on demo-app", () => {
     const llm = await startFakeLlm();
     disposers.push(() => copy.dispose(), llm.close);
     await humanSetup(copy, llm.url);
-    const env = cleanEnv({ ...copy.env(), OPENAI_API_KEY: "fake", TESTGRAPH_CHANNEL: process.env.TESTGRAPH_CHANNEL ?? "chrome" });
+    const env = cleanEnv({ ...copy.env(), OPENAI_API_KEY: "fake", ROLEGRAPH_CHANNEL: process.env.ROLEGRAPH_CHANNEL ?? "chrome" });
     const call: Call = async (cmd, args = {}) => {
       // async on purpose: the fake LLM server lives in this process and must keep answering
       const child = spawn("node", [CLI, ...cmd.split(" "), ...Object.entries(args).flatMap(([k, v]) => [`--${k}`, v]), "--cwd", copy.dir], { env, stdio: ["ignore", "pipe", "ignore"] });
@@ -87,7 +87,7 @@ describe("stage 7: full agent cycle on demo-app", () => {
     expect(result.gate, log.join("\n")).toMatchObject({ passed: true, exitCode: 0 });
 
     // tampering with state.json does not change the CI verdict
-    const state = join(copy.dir, "testgraph", "state.json");
+    const state = join(copy.dir, "rolegraph", "state.json");
     const s = JSON.parse(readFileSync(state, "utf8"));
     s.findings.push({ id: "fake", type: "api_leak", source: "matrix", title: "x", detail: "", severity: "high", status: "open", firstSeen: "x", lastSeen: "x" });
     writeFileSync(state, JSON.stringify(s));
@@ -100,7 +100,7 @@ describe("stage 7: full agent cycle on demo-app", () => {
     const llm = await startFakeLlm();
     disposers.push(() => copy.dispose(), llm.close);
     await humanSetup(copy, llm.url);
-    const env = cleanEnv({ ...copy.env(), OPENAI_API_KEY: "fake", TESTGRAPH_ROOT: copy.dir, TESTGRAPH_CHANNEL: process.env.TESTGRAPH_CHANNEL ?? "chrome", TESTGRAPH_QUIET: "1" });
+    const env = cleanEnv({ ...copy.env(), OPENAI_API_KEY: "fake", ROLEGRAPH_ROOT: copy.dir, ROLEGRAPH_CHANNEL: process.env.ROLEGRAPH_CHANNEL ?? "chrome", ROLEGRAPH_QUIET: "1" });
     const client = new Client({ name: "e2e-agent", version: "1.0.0" });
     await client.connect(new StdioClientTransport({ command: "node", args: [MCP], env, cwd: copy.dir }));
     disposers.push(() => client.close());

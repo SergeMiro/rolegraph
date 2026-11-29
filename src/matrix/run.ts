@@ -5,7 +5,7 @@ import { log } from "../core/log.ts";
 import { fillTemplate } from "../core/paths.ts";
 import { resetDb } from "../core/reset.ts";
 import type { Store } from "../core/store.ts";
-import { ANONYMOUS, type Access, type Endpoint, type Expectation, type Inventory, type MatrixCell, type TestGraphConfig } from "../core/types.ts";
+import { ANONYMOUS, type Access, type Endpoint, type Expectation, type Inventory, type MatrixCell, type RoleGraphConfig } from "../core/types.ts";
 import { expectedAccess, expectedPageAccess } from "./expected.ts";
 
 export const DANGEROUS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -21,7 +21,7 @@ export function classify(status: number, location?: string): Access | "error" {
 }
 
 export interface MatrixOptions {
-  cfg: TestGraphConfig;
+  cfg: RoleGraphConfig;
   store: Store;
   inventory: Inventory;
   request: APIRequest;
@@ -106,7 +106,7 @@ export async function runMatrix(o: MatrixOptions): Promise<MatrixResult> {
         type: "limit",
         source: "matrix",
         title: `No fixture value for a dynamic segment of ${path}`,
-        detail: "Add the parameter to fixtures.params in testgraph/config.ts",
+        detail: "Add the parameter to fixtures.params in rolegraph/config.ts",
         severity: "medium",
       });
       continue;

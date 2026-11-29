@@ -213,7 +213,7 @@ export interface RoleConfig {
   peer?: LoginConfig;
 }
 
-export interface TestGraphConfig {
+export interface RoleGraphConfig {
   baseUrl: string;
   /** Next.js project root, relative to the project dir (default ".") */
   appDir?: string;

@@ -37,7 +37,7 @@ const HTML = `<!doctype html><html><body><main>
 describe("ARIA adapter on custom widgets", () => {
   let browser: Browser;
   beforeAll(async () => {
-    browser = await chromium.launch({ channel: process.env.TESTGRAPH_CHANNEL ?? "chrome" });
+    browser = await chromium.launch({ channel: process.env.ROLEGRAPH_CHANNEL ?? "chrome" });
   });
   afterAll(() => browser.close());
 

@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { TestGraphConfig } from "../core/types.ts";
+import type { RoleGraphConfig } from "../core/types.ts";
 
 export interface Completion {
   text: string;
@@ -71,23 +71,23 @@ export class OpenAiCompatibleProvider implements LlmProvider {
 }
 
 /**
- * Provider from config + environment. TESTGRAPH_LLM_PROVIDER / _MODEL / _BASE_URL override the config (and enable
+ * Provider from config + environment. ROLEGRAPH_LLM_PROVIDER / _MODEL / _BASE_URL override the config (and enable
  * the LLM without editing it). Keys come only from the environment. No key → no LLM (the tool still works).
  */
-export function providerFromConfig(cfg: TestGraphConfig, env: NodeJS.ProcessEnv = process.env): LlmProvider | undefined {
-  if (env.TESTGRAPH_NO_LLM) return undefined;
-  const fromEnv = env.TESTGRAPH_LLM_PROVIDER;
-  if (fromEnv && fromEnv !== "anthropic" && fromEnv !== "openai") throw new Error(`TESTGRAPH_LLM_PROVIDER must be anthropic or openai, got ${fromEnv}`);
+export function providerFromConfig(cfg: RoleGraphConfig, env: NodeJS.ProcessEnv = process.env): LlmProvider | undefined {
+  if (env.ROLEGRAPH_NO_LLM) return undefined;
+  const fromEnv = env.ROLEGRAPH_LLM_PROVIDER;
+  if (fromEnv && fromEnv !== "anthropic" && fromEnv !== "openai") throw new Error(`ROLEGRAPH_LLM_PROVIDER must be anthropic or openai, got ${fromEnv}`);
   const provider = (fromEnv as "anthropic" | "openai" | undefined) ?? cfg.llm?.provider;
   if (!provider) return undefined;
-  const model = env.TESTGRAPH_LLM_MODEL ?? cfg.llm?.model;
-  const baseUrl = env.TESTGRAPH_LLM_BASE_URL ?? cfg.llm?.baseUrl;
+  const model = env.ROLEGRAPH_LLM_MODEL ?? cfg.llm?.model;
+  const baseUrl = env.ROLEGRAPH_LLM_BASE_URL ?? cfg.llm?.baseUrl;
   if (provider === "anthropic") {
     const key = env[cfg.llm?.apiKeyEnv ?? "ANTHROPIC_API_KEY"];
     return key ? new AnthropicProvider(key, model, baseUrl) : undefined;
   }
   const key = env[cfg.llm?.apiKeyEnv ?? "OPENAI_API_KEY"];
   if (!key) return undefined;
-  if (!model) throw new Error("a model is required for the openai provider (llm.model or TESTGRAPH_LLM_MODEL)");
+  if (!model) throw new Error("a model is required for the openai provider (llm.model or ROLEGRAPH_LLM_MODEL)");
   return new OpenAiCompatibleProvider(key, model, baseUrl);
 }

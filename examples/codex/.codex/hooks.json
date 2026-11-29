@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node testgraph/hooks/testgraph-stop.mjs",
+            "command": "node rolegraph/hooks/rolegraph-stop.mjs",
             "timeout": 120
           }
         ]

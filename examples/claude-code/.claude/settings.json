@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/testgraph/hooks/testgraph-stop.mjs\"",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/rolegraph/hooks/rolegraph-stop.mjs\"",
             "timeout": 120
           }
         ]

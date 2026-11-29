@@ -15,7 +15,7 @@ const PlansSchema = z.object({
 type Plans = z.infer<typeof PlansSchema>;
 
 /**
- * Everything the LLM said during exploration, stored in testgraph/plans.json (committed).
+ * Everything the LLM said during exploration, stored in rolegraph/plans.json (committed).
  * A second run with an unchanged UI is answered from here: zero LLM calls.
  */
 export class PlanCache {

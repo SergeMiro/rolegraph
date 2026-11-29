@@ -10,7 +10,7 @@ export function buildReport(state: State, gate: GateResult, approval: string, ll
   const cov = state.coverage;
   const pct = (a?: number, b?: number) => (a !== undefined && b ? `${a}/${b} (${Math.round((100 * a) / b)}%)` : "—");
   const lines = [
-    "# TestGraph report",
+    "# RoleGraph report",
     "",
     `**Verdict: ${gate.passed ? "PASSED" : "FAILED"}**${gate.reasons.length ? ` — ${gate.reasons.join("; ")}` : ""}`,
     "",

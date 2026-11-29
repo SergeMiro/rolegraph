@@ -10,7 +10,7 @@ describe("stage 4: generated tests, verify, gate", () => {
 
   it("a fixed defect becomes `fixed` through verify; gate fails while anything is open", async () => {
     await copy.start();
-    Object.assign(process.env, copy.env(), { TESTGRAPH_CHANNEL: process.env.TESTGRAPH_CHANNEL ?? "chrome", TESTGRAPH_QUIET: "1" });
+    Object.assign(process.env, copy.env(), { ROLEGRAPH_CHANNEL: process.env.ROLEGRAPH_CHANNEL ?? "chrome", ROLEGRAPH_QUIET: "1" });
     const e = new Engine(copy.dir);
     await e.scan();
     await e.generate();

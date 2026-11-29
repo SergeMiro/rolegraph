@@ -12,8 +12,8 @@ export function atRef<T>(root: string, ref: string, relPath: string, parse: (raw
   }
 }
 
-export const readInventoryAt = (root: string, ref: string) => atRef(root, ref, "testgraph/inventory.json", (r) => InventorySchema.parse(r));
-export const readGraphAt = (root: string, ref: string, role: string) => atRef(root, ref, `testgraph/graph/${role}.json`, (r) => GraphSchema.parse(r));
+export const readInventoryAt = (root: string, ref: string) => atRef(root, ref, "rolegraph/inventory.json", (r) => InventorySchema.parse(r));
+export const readGraphAt = (root: string, ref: string, role: string) => atRef(root, ref, `rolegraph/graph/${role}.json`, (r) => GraphSchema.parse(r));
 
 export interface Diff {
   routes: { added: string[]; removed: string[]; guardChanged: { path: string; from: unknown; to: unknown }[] };
@@ -61,7 +61,7 @@ export function diffArtifacts(base: { inv?: Inventory; graphs: Record<string, Gr
 export function diffMarkdown(d: Diff, ref: string): string {
   const list = (xs: string[]) => (xs.length ? xs.map((x) => `- \`${x}\``).join("\n") : "_none_");
   const lines = [
-    `### TestGraph diff against \`${ref}\``,
+    `### RoleGraph diff against \`${ref}\``,
     "",
     `**Routes** added: ${d.routes.added.length}, removed: ${d.routes.removed.length}, permission changes: ${d.routes.guardChanged.length}`,
     list([...d.routes.added.map((x) => `+ ${x}`), ...d.routes.removed.map((x) => `- ${x}`), ...d.routes.guardChanged.map((x) => `~ ${x.path}: ${JSON.stringify(x.from)} → ${JSON.stringify(x.to)}`)]),

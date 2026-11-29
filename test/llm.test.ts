@@ -117,11 +117,11 @@ describe("points 1, 3, 4", () => {
 describe("engine: expectations draft with LLM", () => {
   it("writes only verbatim-quoted entries and lists rejected ones", async () => {
     const root = tmp();
-    mkdirSync(join(root, "testgraph"), { recursive: true });
+    mkdirSync(join(root, "rolegraph"), { recursive: true });
     mkdirSync(join(root, "app"), { recursive: true });
     writeFileSync(join(root, "app", "page.tsx"), "export default function P() { return null }");
     writeFileSync(join(root, "SPEC.md"), "Everybody sees the home page.\n");
-    writeFileSync(join(root, "testgraph", "config.ts"), `export default { baseUrl: "http://x", roles: [{ name: "admin", login: { storageState: "s" } }], llm: { provider: "anthropic" } };\n`);
+    writeFileSync(join(root, "rolegraph", "config.ts"), `export default { baseUrl: "http://x", roles: [{ name: "admin", login: { storageState: "s" } }], llm: { provider: "anthropic" } };\n`);
     const e = new Engine(root);
     e.setLlmProvider(new FakeProvider(() => JSON.stringify({ expectations: [
       { feature: "Home", allowedRoles: ["anonymous", "admin"], evidence: "Everybody sees the home page.", match: { route: "/" } },

@@ -8,7 +8,7 @@ export const DEMO = join(import.meta.dirname, "..", "..", "fixtures", "demo-app"
 export function demoEngine(): Engine {
   process.env.DEMO_URL = inject("demoUrl");
   process.env.DEMO_DB = inject("demoDb");
-  process.env.TESTGRAPH_CHANNEL ??= "chrome";
-  process.env.TESTGRAPH_QUIET = "1";
+  process.env.ROLEGRAPH_CHANNEL ??= "chrome";
+  process.env.ROLEGRAPH_QUIET = "1";
   return new Engine(DEMO);
 }

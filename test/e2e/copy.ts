@@ -17,7 +17,7 @@ export class DemoCopy {
     this.dir = mkdtempSync(join(DEMO, "..", "..", ".tmp", "demo-"));
     cpSync(DEMO, this.dir, {
       recursive: true,
-      filter: (src) => !/\/(node_modules|\.next|data)(\/|$)/.test(src.slice(DEMO.length)) && !src.includes("/testgraph/.auth") && !src.endsWith("state.json"),
+      filter: (src) => !/\/(node_modules|\.next|data)(\/|$)/.test(src.slice(DEMO.length)) && !src.includes("/rolegraph/.auth") && !src.endsWith("state.json"),
     });
     symlinkSync(join(DEMO, "node_modules"), join(this.dir, "node_modules"));
     this.db = join(this.dir, "app.db");

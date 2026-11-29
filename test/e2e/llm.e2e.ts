@@ -16,7 +16,7 @@ describe("stage 6: LLM layer on demo-app", () => {
   const copy = new DemoCopy(0);
   afterAll(() => copy.dispose());
   const engine = () => {
-    Object.assign(process.env, { DEMO_URL: inject("demoUrl"), DEMO_DB: inject("demoDb"), TESTGRAPH_CHANNEL: process.env.TESTGRAPH_CHANNEL ?? "chrome", TESTGRAPH_QUIET: "1" });
+    Object.assign(process.env, { DEMO_URL: inject("demoUrl"), DEMO_DB: inject("demoDb"), ROLEGRAPH_CHANNEL: process.env.ROLEGRAPH_CHANNEL ?? "chrome", ROLEGRAPH_QUIET: "1" });
     return new Engine(copy.dir);
   };
   const blocked = (e: Engine) => e.store.readState().findings.filter((f) => f.status === "open" && f.type === "blocked_form").map((f) => f.id);

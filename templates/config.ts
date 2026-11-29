@@ -1,8 +1,8 @@
-import type { TestGraphConfig } from "testgraph";
+import type { RoleGraphConfig } from "rolegraph";
 
-// TestGraph configuration. Owned by humans (CODEOWNERS): agents must not edit this file.
+// RoleGraph configuration. Owned by humans (CODEOWNERS): agents must not edit this file.
 // Secrets come from the environment, never from this file.
-const config: TestGraphConfig = {
+const config: RoleGraphConfig = {
   baseUrl: process.env.APP_URL ?? "http://localhost:3000",
   spec: "SPEC.md",
   roles: [

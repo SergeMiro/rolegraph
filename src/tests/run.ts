@@ -47,12 +47,12 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Run the generated Playwright suite with the JSON reporter. `ids` limits the run to the tests of these findings. */
 export async function runTests(projectDir: string, opts: { ids?: string[]; retries?: number } = {}): Promise<TestOutcome[]> {
-  const cfgFile = join(projectDir, "testgraph", "playwright.config.ts");
-  if (!existsSync(cfgFile)) throw new Error("no generated tests; run `testgraph generate` first");
-  const out = join(projectDir, "testgraph", "results", "report.json");
+  const cfgFile = join(projectDir, "rolegraph", "playwright.config.ts");
+  if (!existsSync(cfgFile)) throw new Error("no generated tests; run `rolegraph generate` first");
+  const out = join(projectDir, "rolegraph", "results", "report.json");
   rmSync(out, { force: true });
   const bin = join(projectDir, "node_modules", ".bin", "playwright");
-  const args = ["test", "-c", "testgraph/playwright.config.ts", `--retries=${opts.retries ?? 3}`];
+  const args = ["test", "-c", "rolegraph/playwright.config.ts", `--retries=${opts.retries ?? 3}`];
   if (opts.ids?.length) args.push("--grep", opts.ids.map((id) => escapeRe(`[${id}]`)).join("|"));
   const local = existsSync(bin);
   log(`tests: playwright ${args.join(" ")}`);

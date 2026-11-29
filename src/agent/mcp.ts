@@ -16,7 +16,7 @@ const toolName = (cmd: string) => cmd.replace(/\s+/g, "_");
  * Long commands run as background jobs: the tool returns a jobId at once, `job` reports progress.
  */
 export function createServer(root: string, cliPath: string): McpServer {
-  const server = new McpServer({ name: "testgraph", version: "0.1.0" });
+  const server = new McpServer({ name: "rolegraph", version: "0.1.0" });
   const reply = (code: number, data: unknown) => ({
     content: [{ type: "text" as const, text: JSON.stringify({ exitCode: code, ...((data && typeof data === "object" ? data : { result: data }) as object) }, null, 2) }],
     isError: code === 2,
@@ -49,7 +49,7 @@ export function createServer(root: string, cliPath: string): McpServer {
 
 const here = fileURLToPath(import.meta.url);
 if (process.argv[1] && realpathSync(process.argv[1]) === here) {
-  const root = resolve(process.env.TESTGRAPH_ROOT ?? process.cwd());
+  const root = resolve(process.env.ROLEGRAPH_ROOT ?? process.cwd());
   const cli = here.replace(/mcp\.(ts|js)$/, "cli.$1");
   await createServer(root, cli).connect(new StdioServerTransport());
 }

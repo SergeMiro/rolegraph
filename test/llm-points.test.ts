@@ -74,19 +74,19 @@ describe.each(POINTS)("LLM point $name", (p) => {
 describe("provider selection", () => {
   const cfg = { baseUrl: "x", roles: [] };
   it("env enables and overrides the provider", () => {
-    expect(providerFromConfig(cfg, { TESTGRAPH_LLM_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "k" })?.name).toBe("anthropic");
-    expect(providerFromConfig({ ...cfg, llm: { provider: "anthropic" } }, { TESTGRAPH_LLM_PROVIDER: "openai", TESTGRAPH_LLM_MODEL: "m", OPENAI_API_KEY: "k" })?.name).toBe("openai");
-    expect(providerFromConfig({ ...cfg, llm: { provider: "anthropic" } }, { ANTHROPIC_API_KEY: "k", TESTGRAPH_NO_LLM: "1" })).toBeUndefined();
-    expect(() => providerFromConfig(cfg, { TESTGRAPH_LLM_PROVIDER: "gpt" })).toThrow(/anthropic or openai/);
+    expect(providerFromConfig(cfg, { ROLEGRAPH_LLM_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "k" })?.name).toBe("anthropic");
+    expect(providerFromConfig({ ...cfg, llm: { provider: "anthropic" } }, { ROLEGRAPH_LLM_PROVIDER: "openai", ROLEGRAPH_LLM_MODEL: "m", OPENAI_API_KEY: "k" })?.name).toBe("openai");
+    expect(providerFromConfig({ ...cfg, llm: { provider: "anthropic" } }, { ANTHROPIC_API_KEY: "k", ROLEGRAPH_NO_LLM: "1" })).toBeUndefined();
+    expect(() => providerFromConfig(cfg, { ROLEGRAPH_LLM_PROVIDER: "gpt" })).toThrow(/anthropic or openai/);
   });
 });
 
 describe("flows draft with an LLM", () => {
   it("keeps valid flows, reports invalid ones", async () => {
     const root = mkdtempSync(join(tmpdir(), "tg-fd-"));
-    mkdirSync(join(root, "testgraph"), { recursive: true });
+    mkdirSync(join(root, "rolegraph"), { recursive: true });
     writeFileSync(join(root, "SPEC.md"), "Clients open requests, technicians take them.\n");
-    writeFileSync(join(root, "testgraph", "config.ts"), `export default { baseUrl: "http://x", roles: [{ name: "client", login: { storageState: "s" } }, { name: "tech", login: { storageState: "s" } }] };\n`);
+    writeFileSync(join(root, "rolegraph", "config.ts"), `export default { baseUrl: "http://x", roles: [{ name: "client", login: { storageState: "s" } }, { name: "tech", login: { storageState: "s" } }] };\n`);
     const flow = { entity: "request", states: ["new", "taken"], observe: { route: "/r/:id", status: { by: "testid", value: "s" } }, transitions: [
       { name: "open", role: "client", route: "/r/new", action: "form:Open", from: null, to: "new" },
       { name: "take", role: "tech", route: "/r/:id", action: "button:Take", from: "new", to: "taken" },

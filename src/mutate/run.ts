@@ -5,12 +5,12 @@ import type { APIRequest } from "playwright";
 import type { NewFinding } from "../core/findings.ts";
 import { log } from "../core/log.ts";
 import type { Store } from "../core/store.ts";
-import type { Expectation, Inventory, TestGraphConfig } from "../core/types.ts";
+import type { Expectation, Inventory, RoleGraphConfig } from "../core/types.ts";
 import { runMatrix } from "../matrix/run.ts";
 import { applyEdit, type Mutant } from "./mutants.ts";
 
 export interface MutationOptions {
-  cfg: TestGraphConfig;
+  cfg: RoleGraphConfig;
   store: Store;
   projectDir: string;
   inventory: Inventory;
@@ -42,7 +42,7 @@ async function waitUp(url: string, ms = 120_000) {
  */
 export async function runMutation(o: MutationOptions): Promise<{ killed: string[]; survived: NewFinding[] }> {
   const baseUrl = `http://localhost:${o.port}`;
-  const cfg: TestGraphConfig = { ...o.cfg, baseUrl };
+  const cfg: RoleGraphConfig = { ...o.cfg, baseUrl };
   const server: ChildProcess = spawn(o.command.replace("{port}", String(o.port)), { cwd: o.projectDir, shell: true, stdio: "ignore", detached: true });
   const originals = new Map<string, string>();
   const restore = () => {

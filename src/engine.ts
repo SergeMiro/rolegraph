@@ -7,7 +7,7 @@ import { computeGate, type ApprovalStatus, type GateResult } from "./core/gate.t
 import { sha256 } from "./core/hash.ts";
 import { log } from "./core/log.ts";
 import { Store, stableJson } from "./core/store.ts";
-import type { Finding, Inventory, State, TestGraphConfig } from "./core/types.ts";
+import type { Finding, Inventory, State, RoleGraphConfig } from "./core/types.ts";
 import { scanProject } from "./scan/index.ts";
 import { DEFAULT_GUARDS } from "./scan/guards.ts";
 import { accessFromGuard } from "./matrix/expected.ts";
@@ -47,7 +47,7 @@ const SEVERITY = { high: 0, medium: 1, low: 2 } as const;
 
 export class Engine {
   readonly store: Store;
-  private cfg?: TestGraphConfig;
+  private cfg?: RoleGraphConfig;
   private llmInstance?: Llm | null;
   private providerOverride?: LlmProvider | null;
   constructor(root: string) {
@@ -93,7 +93,7 @@ export class Engine {
     return structuredClone(this.llmInstance?.usage ?? {});
   }
 
-  async config(): Promise<TestGraphConfig> {
+  async config(): Promise<RoleGraphConfig> {
     this.cfg ??= await this.store.loadConfig();
     return this.cfg;
   }
@@ -177,7 +177,7 @@ export class Engine {
     return { cells: res.cells.length, findings: res.findings.length, leaks };
   }
 
-  roleNames(cfg: TestGraphConfig): string[] {
+  roleNames(cfg: RoleGraphConfig): string[] {
     return [ANONYMOUS, ...cfg.roles.map((r) => r.name)];
   }
 
@@ -262,7 +262,7 @@ export class Engine {
     const cfg = await this.config();
     const inventory = await this.inventory();
     const graphs = this.roleNames(cfg).map((r) => this.store.readGraph(r)).filter((g) => g !== undefined);
-    if (!graphs.length) throw new Error("no graphs; run `testgraph explore` first");
+    if (!graphs.length) throw new Error("no graphs; run `rolegraph explore` first");
     const fl = flowsSpec(await this.approvedFlows(), graphs, this.roleNames(cfg));
     const files = generateTests(this.store, cfg, inventory, graphs, await this.approvedExpectations(), fl.spec);
     this.record("flows", fl.findings, (f) => f.id.startsWith("flow:missing_action:"));
@@ -322,7 +322,7 @@ export class Engine {
           if (parsed.success && !err) accepted.push(parsed.data);
           else rejected.push({ entity: String((p as { entity?: unknown })?.entity ?? "?"), reason: err ?? "invalid" });
         }
-        writeText(file, "# Draft flows from the spec (LLM) and the graphs. Review, rename to flows.yaml, then a human runs `testgraph approve`.\n" + stringify(accepted));
+        writeText(file, "# Draft flows from the spec (LLM) and the graphs. Review, rename to flows.yaml, then a human runs `rolegraph approve`.\n" + stringify(accepted));
         return { file, source: "llm", flows: accepted.length, rejected };
       }
     }
@@ -418,7 +418,7 @@ export class Engine {
         const roleOk = drafted.filter((e) => e.allowedRoles.every((r) => known.has(r)));
         const { accepted, rejected } = verifyEvidence(spec, roleOk);
         const badRoles = drafted.filter((e) => !roleOk.includes(e));
-        writeText(file, "# Draft from the spec (LLM). Every entry quotes the spec verbatim. Review, rename to expectations.yaml, then a human runs `testgraph approve`.\n" + stringify(accepted));
+        writeText(file, "# Draft from the spec (LLM). Every entry quotes the spec verbatim. Review, rename to expectations.yaml, then a human runs `rolegraph approve`.\n" + stringify(accepted));
         return {
           file,
           source: "llm",
@@ -431,7 +431,7 @@ export class Engine {
     return { file, source: "inventory", entries: inventory.routes.length + inventory.endpoints.length, rejected: [] };
   }
 
-  /** Write testgraph/report.md. With an LLM: triage labels (ordering only) and an advisory summary. */
+  /** Write rolegraph/report.md. With an LLM: triage labels (ordering only) and an advisory summary. */
   async report() {
     await this.config();
     const llm = await this.llm();
@@ -461,7 +461,7 @@ export class Engine {
     await this.config();
     const human = humanAtTerminal();
     if (!human.ok) return { code: 3, data: { error: `approve needs a human: ${human.why}`, approval: this.approvalStatus() } };
-    if (!existsSync(this.expectationsFile)) return { code: 2, data: { error: "no testgraph/expectations.yaml" } };
+    if (!existsSync(this.expectationsFile)) return { code: 2, data: { error: "no rolegraph/expectations.yaml" } };
     const { list, rejected } = await this.expectations();
     if (rejected.length) return { code: 2, data: { error: "some expectations do not quote the spec verbatim", rejected: rejected.map((r) => ({ feature: r.expectation.feature, reason: r.reason })) } };
     const w = (s: string) => process.stderr.write(s + "\n");
@@ -481,7 +481,7 @@ export class Engine {
     return { code: 0, data: { approval: "ok", lock } };
   }
 
-  /** Create testgraph/config.ts, AGENTS.md, CODEOWNERS and .gitignore entries. Never overwrites. */
+  /** Create rolegraph/config.ts, AGENTS.md, CODEOWNERS and .gitignore entries. Never overwrites. */
   init() {
     const tpl = templatesDir();
     const created: string[] = [];
@@ -493,19 +493,19 @@ export class Engine {
       copyFileSync(join(tpl, src), d);
       created.push(dest);
     };
-    put("config.ts", "testgraph/config.ts");
+    put("config.ts", "rolegraph/config.ts");
     const agents = join(this.store.root, "AGENTS.md");
     if (!existsSync(agents)) put("AGENTS.md", "AGENTS.md");
-    else if (!readFileSync(agents, "utf8").includes("TestGraph")) put("AGENTS.md", "testgraph/AGENTS.testgraph.md"); // merge by hand
+    else if (!readFileSync(agents, "utf8").includes("RoleGraph")) put("AGENTS.md", "rolegraph/AGENTS.rolegraph.md"); // merge by hand
     else skipped.push("AGENTS.md");
     put("CODEOWNERS", ".github/CODEOWNERS");
-    put("hooks/testgraph-stop.mjs", "testgraph/hooks/testgraph-stop.mjs");
+    put("hooks/rolegraph-stop.mjs", "rolegraph/hooks/rolegraph-stop.mjs");
     const gi = join(this.store.root, ".gitignore");
-    const lines = ["testgraph/state.json", "testgraph/.auth", "testgraph/.jobs", "testgraph/results", "test-results"];
+    const lines = ["rolegraph/state.json", "rolegraph/.auth", "rolegraph/.jobs", "rolegraph/results", "test-results"];
     const have = existsSync(gi) ? readFileSync(gi, "utf8") : "";
     const add = lines.filter((l) => !have.split("\n").includes(l));
-    if (add.length) appendFileSync(gi, (have && !have.endsWith("\n") ? "\n" : "") + "# testgraph\n" + add.join("\n") + "\n");
-    return { created, skipped, gitignore: add, next: "Edit testgraph/config.ts, then run `testgraph doctor`." };
+    if (add.length) appendFileSync(gi, (have && !have.endsWith("\n") ? "\n" : "") + "# rolegraph\n" + add.join("\n") + "\n");
+    return { created, skipped, gitignore: add, next: "Edit rolegraph/config.ts, then run `rolegraph doctor`." };
   }
 
   /** Environment check: config, app reachable, browser, sign-in per role, DB reset, Playwright test runner. */
@@ -518,7 +518,7 @@ export class Engine {
         checks.push({ name, ok: false, detail: (e as Error).message.split("\n")[0] });
       }
     };
-    let cfg: TestGraphConfig | undefined;
+    let cfg: RoleGraphConfig | undefined;
     await check("config", async () => {
       cfg = await this.config();
       return `${cfg.roles.length} roles, ${cfg.baseUrl}`;
@@ -570,7 +570,7 @@ export class Engine {
    */
   async mutate(kinds: string[] = ["guard", "validation", "zod"], onlyId?: string) {
     const cfg = await this.config();
-    if (!cfg.mutation?.command) throw new Error("set mutation.command in testgraph/config.ts (a dev server with hot reload, {port} is replaced)");
+    if (!cfg.mutation?.command) throw new Error("set mutation.command in rolegraph/config.ts (a dev server with hot reload, {port} is replaced)");
     const inventory = await this.inventory();
     const port = cfg.mutation.port ?? 3999;
     const all = generateMutants(this.projectDir, inventory, cfg.roles.map((r) => r.name), { ...DEFAULT_GUARDS, ...cfg.scan?.guards });
@@ -679,7 +679,7 @@ export class Engine {
       // the generated tests that carry this id are the re-check
       const results = await runTests(this.projectDir, { ids: [id] });
       this.applyTestResults(results, false);
-    } else if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`testgraph ${f.source}\``);
+    } else if (!v) throw new Error(`finding ${id} has no targeted re-check; re-run \`rolegraph ${f.source}\``);
     else if (v.kind === "matrix") await this.matrix({ role: v.role, method: v.method, path: v.path });
     else if (v.kind === "mutation") await this.mutate([], v.mutant);
     else if (v.kind === "spec") {
@@ -727,8 +727,8 @@ export class Engine {
     const approval = this.approvalStatus();
     return {
       approval,
-      humanRequired: approval !== "ok" ? "The spec expectations are not approved. Ask a human to run `testgraph approve`." : undefined,
-      findings: open.slice(0, limit).map((f) => ({ ...pick(f), then: `fix the code, then run: testgraph verify --id ${f.id}` })),
+      humanRequired: approval !== "ok" ? "The spec expectations are not approved. Ask a human to run `rolegraph approve`." : undefined,
+      findings: open.slice(0, limit).map((f) => ({ ...pick(f), then: `fix the code, then run: rolegraph verify --id ${f.id}` })),
       remaining: Math.max(0, open.length - limit),
     };
   }

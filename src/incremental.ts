@@ -7,9 +7,9 @@ import type { Inventory } from "./core/types.ts";
 /** Files changed since a git ref, relative to `root`. */
 export function changedFiles(root: string, base: string): string[] {
   const git = (args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
-  // tracked changes since base plus new files not yet added; TestGraph's own artifacts are not sources
+  // tracked changes since base plus new files not yet added; RoleGraph's own artifacts are not sources
   const files = [...git(["diff", "--name-only", "--relative", base, "--", "."]), ...git(["ls-files", "--others", "--exclude-standard", "--", "."])];
-  return [...new Set(files)].filter((f) => !f.startsWith("testgraph/")).sort();
+  return [...new Set(files)].filter((f) => !f.startsWith("rolegraph/")).sort();
 }
 
 /**
@@ -43,6 +43,6 @@ export function affected(root: string, projectDir: string, inv: Inventory, chang
   const routes = inv.routes.filter((r) => [...depsOf(r.file)].some((f) => ch.has(f))).map((r) => r.path);
   const endpoints = inv.endpoints.filter((e) => [...depsOf(e.file)].some((f) => ch.has(f))).map((e) => ({ method: e.method, path: e.path }));
   const all = new Set([...inv.routes.map((r) => r.file), ...inv.endpoints.map((e) => e.file)].flatMap((f) => [...depsOf(f)]));
-  const unmapped = changed.filter((f) => /\.(tsx?|jsx?)$/.test(f) && !all.has(f) && !f.startsWith("testgraph/"));
+  const unmapped = changed.filter((f) => /\.(tsx?|jsx?)$/.test(f) && !all.has(f) && !f.startsWith("rolegraph/"));
   return { routes, endpoints, unmapped };
 }

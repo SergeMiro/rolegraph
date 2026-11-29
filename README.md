@@ -1,6 +1,6 @@
-# TestGraph
+# RoleGraph
 
-TestGraph checks that a web app written by AI coding agents really has the features its spec claims, and
+RoleGraph checks that a web app written by AI coding agents really has the features its spec claims, and
 that role permissions don't leak. It builds a map **role → states → actions**, generates Playwright tests
 from it and returns a **deterministic verdict**.
 
@@ -24,45 +24,45 @@ First version: **Next.js App Router + TypeScript** only.
 
 ## Quick start on the demo app (5 minutes)
 
-Requires Node ≥ 22.18, pnpm, and Chrome (or `npx playwright install chromium` and drop `TESTGRAPH_CHANNEL`).
+Requires Node ≥ 22.18, pnpm, and Chrome (or `npx playwright install chromium` and drop `ROLEGRAPH_CHANNEL`).
 
 ```bash
-git clone https://github.com/SergeMiro/testgraph && cd testgraph
+git clone https://github.com/SergeMiro/rolegraph && cd rolegraph
 pnpm install && pnpm build
 pnpm demo:reset && pnpm demo:start          # demo app on http://localhost:3100 (4 roles, planted defects)
 
 cd fixtures/demo-app
-export TESTGRAPH_CHANNEL=chrome
-npx testgraph doctor                        # app reachable, sign-in under every role, DB reset works
-npx testgraph scan                          # routes, endpoints, guards → testgraph/inventory.json
-npx testgraph matrix                        # every role × every endpoint, plus owner checks
-npx testgraph explore                       # crawl the UI under every role → testgraph/graph/<role>.json
-npx testgraph generate && npx playwright test -c testgraph/playwright.config.ts
-npx testgraph approve                       # YOU review the spec expectations (humans only)
-npx testgraph spec && npx testgraph flows   # spec vs code vs runtime; multi-role lifecycle
-npx testgraph next                          # what to fix first
-npx testgraph gate                          # exit 0 only when nothing is open
+export ROLEGRAPH_CHANNEL=chrome
+npx rolegraph doctor                        # app reachable, sign-in under every role, DB reset works
+npx rolegraph scan                          # routes, endpoints, guards → rolegraph/inventory.json
+npx rolegraph matrix                        # every role × every endpoint, plus owner checks
+npx rolegraph explore                       # crawl the UI under every role → rolegraph/graph/<role>.json
+npx rolegraph generate && npx playwright test -c rolegraph/playwright.config.ts
+npx rolegraph approve                       # YOU review the spec expectations (humans only)
+npx rolegraph spec && npx rolegraph flows   # spec vs code vs runtime; multi-role lifecycle
+npx rolegraph next                          # what to fix first
+npx rolegraph gate                          # exit 0 only when nothing is open
 ```
 
-The demo app has six planted defects ([DEFECTS.md](fixtures/demo-app/DEFECTS.md)); TestGraph finds every one:
+The demo app has six planted defects ([DEFECTS.md](fixtures/demo-app/DEFECTS.md)); RoleGraph finds every one:
 a `DELETE /api/users/[id]` without a role check, a client reading another client's order, the
 unimplemented `/admin/reports`, an "Export" button shown to technicians, a 500 on quantity 0, and an INN
 field that only an LLM (or a fixture) can fill.
 
 ## Using it in your project
 
-Not on npm yet (the name `testgraph` is taken there). Install from GitHub; the package builds itself on install:
+Not on npm yet (the name `rolegraph` is taken there). Install from GitHub; the package builds itself on install:
 
 ```bash
-npm i -D github:SergeMiro/testgraph @playwright/test
-npx testgraph init        # testgraph/config.ts, AGENTS.md, .github/CODEOWNERS, Stop hook, .gitignore lines
-npx testgraph doctor
-npx testgraph ci          # everything from scratch, then the gate
+npm i -D github:SergeMiro/rolegraph @playwright/test
+npx rolegraph init        # rolegraph/config.ts, AGENTS.md, .github/CODEOWNERS, Stop hook, .gitignore lines
+npx rolegraph doctor
+npx rolegraph ci          # everything from scratch, then the gate
 ```
 
-Agents (Claude Code, Codex) get the tools over MCP (`testgraph-mcp`) and a Stop hook that refuses to let them
+Agents (Claude Code, Codex) get the tools over MCP (`rolegraph-mcp`) and a Stop hook that refuses to let them
 finish while the gate fails — see [examples/](examples/README.md). [templates/AGENTS.md](templates/AGENTS.md)
-is the loop they follow: `status → next → fix → verify → gate`. CI: [templates/testgraph.yml](templates/testgraph.yml).
+is the loop they follow: `status → next → fix → verify → gate`. CI: [templates/rolegraph.yml](templates/rolegraph.yml).
 
 ## Commands
 
@@ -74,11 +74,11 @@ failed · `2` usage or runtime error · `3` a human is needed.
 | `init` | create config, AGENTS.md, CODEOWNERS, hook (never overwrites) |
 | `doctor` | check app, browser, sign-in per role, DB reset, test runner |
 | `scan` | static scan → `inventory.json` |
-| `login` | sign every role and its peer in → `testgraph/.auth/` |
+| `login` | sign every role and its peer in → `rolegraph/.auth/` |
 | `matrix` | role × endpoint (+ pages) and peer-vs-owner checks |
 | `explore [--role a,b]` | BFS crawl per role → `graph/<role>.json` |
 | `graph --role r --format mermaid` | the role graph for humans |
-| `generate` | Playwright tests → `testgraph/tests/` (deterministic) |
+| `generate` | Playwright tests → `rolegraph/tests/` (deterministic) |
 | `test` | run them (3 retries; flaky tests stay findings) |
 | `expectations draft` | `expectations.draft.yaml` from code, or from the spec with an LLM |
 | `approve` | humans only: review and lock the expectations (+ flows) |
@@ -92,7 +92,7 @@ failed · `2` usage or runtime error · `3` a human is needed.
 | `ci [--skip test]` | rebuild state from scratch and gate |
 | `job --id <id>` | progress of a background command (`--background`) |
 
-## Artifacts (`testgraph/` in your project)
+## Artifacts (`rolegraph/` in your project)
 
 | file | written by | in git |
 |---|---|---|
@@ -131,9 +131,9 @@ with the id they check, which is how `verify --id` finds them.
 `llm: { provider: "anthropic" }` in the config and `ANTHROPIC_API_KEY` in the environment (Claude, default
 `claude-opus-5-5`), or `provider: "openai"` with `model`/`baseUrl` for any OpenAI-compatible endpoint. Four points:
 spec → expectation drafts, exploration planning + form resolver, failure triage (ordering of `next` only),
-report summary (marked advisory), plus a `flows draft` from the spec. `TESTGRAPH_LLM_PROVIDER`,
-`TESTGRAPH_LLM_MODEL` and `TESTGRAPH_LLM_BASE_URL` override the config (and enable the LLM without editing it);
-`TESTGRAPH_NO_LLM=1` turns it off. Page and spec text is passed as data, every reply is validated by code,
+report summary (marked advisory), plus a `flows draft` from the spec. `ROLEGRAPH_LLM_PROVIDER`,
+`ROLEGRAPH_LLM_MODEL` and `ROLEGRAPH_LLM_BASE_URL` override the config (and enable the LLM without editing it);
+`ROLEGRAPH_NO_LLM=1` turns it off. Page and spec text is passed as data, every reply is validated by code,
 and any failure falls back to the non-LLM path. `llm.maxCalls` caps calls per run; `status` shows usage.
 
 ## Limitations
@@ -146,7 +146,7 @@ and any failure falls back to the non-LLM path. `llm.maxCalls` caps calls per ru
 - **Speed.** Dangerous requests and destructive actions reset the DB each time. On the demo a full crawl takes
   about a minute and the generated suite five; on a big app expect tens of minutes (`incremental` helps).
 - **`approve` is a speed bump, not a lock.** An agent with a shell can get around a CLI check. The real
-  protection is CI recomputing the approval lock and CODEOWNERS on `testgraph/`.
+  protection is CI recomputing the approval lock and CODEOWNERS on `rolegraph/`.
 - **Agent detection.** `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT` and `AI_AGENT` were observed in Claude Code;
   the Codex/OpenCode variable names are best effort.
 - **Pages that stream before redirecting** (e.g. a `loading.tsx` above a role check) answer 200 and can look

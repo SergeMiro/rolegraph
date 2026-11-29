@@ -1,6 +1,6 @@
 # Known defects planted in demo-app
 
-TestGraph must find every one of these. Each line gives the expected finding id.
+RoleGraph must find every one of these. Each line gives the expected finding id.
 
 | # | Defect | Where | Expected finding |
 |---|--------|-------|------------------|
@@ -18,9 +18,9 @@ The second user of each role is the "peer" for horizontal checks.
 
 | Defect | Stage | Command |
 |---|---|---|
-| 1, 2 | 2 — permission matrix (no browser, no LLM) | `testgraph matrix` |
-| 4, 5, 6 | 3 — UI exploration | `testgraph explore` |
-| 3 | 5 — spec expectations (after a human approves them) | `testgraph spec` |
-| 1 for every non-admin role | 5 — approved expectations feed the matrix | `testgraph matrix` |
+| 1, 2 | 2 — permission matrix (no browser, no LLM) | `rolegraph matrix` |
+| 4, 5, 6 | 3 — UI exploration | `rolegraph explore` |
+| 3 | 5 — spec expectations (after a human approves them) | `rolegraph spec` |
+| 1 for every non-admin role | 5 — approved expectations feed the matrix | `rolegraph matrix` |
 
-The repair-request lifecycle (`testgraph/flows.yaml`) has no planted defect: its 13 generated tests pass.
+The repair-request lifecycle (`rolegraph/flows.yaml`) has no planted defect: its 13 generated tests pass.

@@ -1,5 +1,5 @@
 # What the spec promises, one entry per feature. `evidence` must be a verbatim quote of SPEC.md.
-# Changing this file or SPEC.md drops the approval: a human must run `testgraph approve` again.
+# Changing this file or SPEC.md drops the approval: a human must run `rolegraph approve` again.
 
 # --- public pages and session
 - feature: Home page

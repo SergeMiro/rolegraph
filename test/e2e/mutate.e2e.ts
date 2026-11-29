@@ -10,7 +10,7 @@ describe("stage 9: mutations, diff, red PR", () => {
   const copy = new DemoCopy(3106);
   afterAll(() => copy.dispose());
   const engine = () => {
-    Object.assign(process.env, copy.env(), { DEMO_MUTATION_PORT: "3107", TESTGRAPH_CHANNEL: process.env.TESTGRAPH_CHANNEL ?? "chrome", TESTGRAPH_QUIET: "1" });
+    Object.assign(process.env, copy.env(), { DEMO_MUTATION_PORT: "3107", ROLEGRAPH_CHANNEL: process.env.ROLEGRAPH_CHANNEL ?? "chrome", ROLEGRAPH_QUIET: "1" });
     return new Engine(copy.dir);
   };
 
@@ -27,7 +27,7 @@ describe("stage 9: mutations, diff, red PR", () => {
 
   it("a PR adding a route without a spec expectation is red and the diff names it", async () => {
     const e = engine();
-    writeFileSync(join(copy.dir, ".gitignore"), "node_modules\n.next\n*.db*\ntestgraph/state.json\ntestgraph/.auth\n");
+    writeFileSync(join(copy.dir, ".gitignore"), "node_modules\n.next\n*.db*\nrolegraph/state.json\nrolegraph/.auth\n");
     execSync("git init -q && git add -A && git -c user.email=t@t -c user.name=t commit -qm base", { cwd: copy.dir });
     mkdirSync(join(copy.dir, "app/admin/audit"), { recursive: true });
     writeFileSync(join(copy.dir, "app/admin/audit/page.tsx"), 'import { requireRole } from "@/lib/auth";\nexport default async function Audit() { await requireRole("admin"); return <h1>Audit log</h1>; }\n');

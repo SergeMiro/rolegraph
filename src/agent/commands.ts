@@ -24,7 +24,7 @@ const ok = (data: unknown): CommandResult => ({ code: 0, data });
 export const COMMANDS: Command[] = [
   {
     name: "init",
-    description: "Create testgraph/config.ts, AGENTS.md, CODEOWNERS and .gitignore entries (never overwrites)",
+    description: "Create rolegraph/config.ts, AGENTS.md, CODEOWNERS and .gitignore entries (never overwrites)",
     args: z.object({}),
     mcp: false,
     async run(e) {
@@ -54,7 +54,7 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "scan",
-    description: "Statically scan the Next.js app: routes, endpoints, server actions and their guards → testgraph/inventory.json",
+    description: "Statically scan the Next.js app: routes, endpoints, server actions and their guards → rolegraph/inventory.json",
     args: z.object({}),
     mcp: true,
     async run(e) {
@@ -64,7 +64,7 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "login",
-    description: "Sign in every role and its peer through the browser; saves testgraph/.auth/<role>.json",
+    description: "Sign in every role and its peer through the browser; saves rolegraph/.auth/<role>.json",
     args: z.object({}),
     mcp: true,
     async run(e) {
@@ -84,7 +84,7 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "explore",
-    description: "Crawl the UI under every role (or --role a,b), write testgraph/graph/<role>.json, record UI findings",
+    description: "Crawl the UI under every role (or --role a,b), write rolegraph/graph/<role>.json, record UI findings",
     args: z.object({ role: z.string().optional() }),
     mcp: true,
     long: true,
@@ -95,7 +95,7 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "generate",
-    description: "Generate Playwright tests from the graphs and the permission matrix into testgraph/tests (deterministic)",
+    description: "Generate Playwright tests from the graphs and the permission matrix into rolegraph/tests (deterministic)",
     args: z.object({}),
     mcp: true,
     async run(e) {
@@ -157,7 +157,7 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "flows draft",
-    description: "Write testgraph/flows.draft.yaml with candidate lifecycle transitions derived from the graphs",
+    description: "Write rolegraph/flows.draft.yaml with candidate lifecycle transitions derived from the graphs",
     args: z.object({}),
     mcp: true,
     async run(e) {
@@ -166,7 +166,7 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "expectations draft",
-    description: "Write testgraph/expectations.draft.yaml from the code (one entry per route/endpoint, roles from guards)",
+    description: "Write rolegraph/expectations.draft.yaml from the code (one entry per route/endpoint, roles from guards)",
     args: z.object({}),
     mcp: true,
     async run(e) {
@@ -184,7 +184,7 @@ export const COMMANDS: Command[] = [
   },
   {
     name: "report",
-    description: "Write testgraph/report.md: verdict, coverage, findings (LLM summary only as an advisory section)",
+    description: "Write rolegraph/report.md: verdict, coverage, findings (LLM summary only as an advisory section)",
     args: z.object({}),
     mcp: true,
     async run(e) {

@@ -10,7 +10,7 @@ const SOURCE = /\.(tsx?|jsx?)$/;
 export function textInSources(dir: string, text: string): boolean {
   const walk = (d: string): boolean => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
-      if (e.name === "node_modules" || e.name.startsWith(".") || e.name === "testgraph") continue;
+      if (e.name === "node_modules" || e.name.startsWith(".") || e.name === "rolegraph") continue;
       const p = join(d, e.name);
       if (e.isDirectory() ? walk(p) : SOURCE.test(e.name) && readFileSync(p, "utf8").includes(text)) return true;
     }

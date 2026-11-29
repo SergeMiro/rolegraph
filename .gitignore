@@ -2,10 +2,10 @@ node_modules
 dist
 *.log
 .env
-**/testgraph/state.json
-**/testgraph/.auth
-**/testgraph/.jobs
-**/testgraph/results
+**/rolegraph/state.json
+**/rolegraph/.auth
+**/rolegraph/.jobs
+**/rolegraph/results
 fixtures/demo-app/.next
 fixtures/demo-app/data/*.db*
 coverage
