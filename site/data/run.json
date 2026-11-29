@@ -1,0 +1,4216 @@
+{
+ "recordedAt": "2026-11-29T08:01:14.371Z",
+ "commit": "55290d8",
+ "version": "0.1.0",
+ "browser": "local Chrome via Playwright",
+ "llm": "scripted OpenAI-compatible stand-in (only fills the INN field and orders exploration); approval scripted for this recording",
+ "durationMs": 1106283,
+ "spec": "# FixIt Portal — product spec\n\nFixIt Portal is a small web portal of a home-services company. Clients order services and\nopen repair requests, technicians handle the requests, administrators run the company.\n\n## Roles\n\nThere are four roles: administrator, client, technician and developer. A visitor who is not\nsigned in only sees the home page and the sign-in page. Everybody signs in with an email and a password.\nSigning in and signing out are open to everybody. After signing in, every role lands on a dashboard\nwith a welcome message. When a role opens a page it may not use, it sees an access denied page.\n\n### Client\n\n- A client can place a new order by choosing a product and a quantity of at least 1.\n- A client sees only their own orders, never the orders of other clients.\n- A client can open a new repair request and sees only their own repair requests.\n- A client keeps a billing profile. The customer type is either individual or company.\n  For a company the client must enter the company name and a valid INN (10 digits with a check digit).\n\n### Technician\n\n- A technician sees all new repair requests and the requests assigned to them.\n- A technician can take a new repair request in work.\n- Technicians cannot export repair requests.\n\n### Administrator\n\n- An administrator sees all orders and all repair requests.\n- An administrator closes repair requests that are in progress.\n- Only administrators can export repair requests to CSV.\n- Only administrators can list users and delete users.\n- An administrator can open the monthly reports page at /admin/reports with revenue per product.\n\n### Developer\n\n- A developer can open the system health page and call the health API.\n- Developers have no access to orders, repair requests, billing or users.\n- Administrators can also see system health.\n\n## Repair request lifecycle\n\nA repair request starts as new when a client opens it. A technician takes it in work, which sets the\nstatus to in progress. An administrator closes it, which sets the status to closed. Every role that can\nsee the request sees its current status.\n",
+ "inventory": {
+  "routes": [
+   {
+    "path": "/",
+    "file": "app/page.tsx",
+    "guard": "public"
+   },
+   {
+    "path": "/admin/reports",
+    "file": "app/admin/reports/page.tsx",
+    "guard": [
+     "admin"
+    ]
+   },
+   {
+    "path": "/admin/users",
+    "file": "app/admin/users/page.tsx",
+    "guard": [
+     "admin"
+    ]
+   },
+   {
+    "path": "/billing",
+    "file": "app/billing/page.tsx",
+    "guard": [
+     "client"
+    ]
+   },
+   {
+    "path": "/dashboard",
+    "file": "app/dashboard/page.tsx",
+    "guard": [
+     "authenticated"
+    ]
+   },
+   {
+    "path": "/dev/health",
+    "file": "app/dev/health/page.tsx",
+    "guard": [
+     "admin",
+     "developer"
+    ]
+   },
+   {
+    "path": "/forbidden",
+    "file": "app/forbidden/page.tsx",
+    "guard": "public"
+   },
+   {
+    "path": "/login",
+    "file": "app/login/page.tsx",
+    "guard": "public"
+   },
+   {
+    "path": "/orders",
+    "file": "app/orders/page.tsx",
+    "guard": [
+     "admin",
+     "client"
+    ]
+   },
+   {
+    "path": "/orders/:id",
+    "file": "app/orders/[id]/page.tsx",
+    "guard": [
+     "admin",
+     "client"
+    ]
+   },
+   {
+    "path": "/orders/new",
+    "file": "app/orders/new/page.tsx",
+    "guard": [
+     "client"
+    ]
+   },
+   {
+    "path": "/requests",
+    "file": "app/requests/page.tsx",
+    "guard": [
+     "admin",
+     "client",
+     "technician"
+    ]
+   },
+   {
+    "path": "/requests/:id",
+    "file": "app/requests/[id]/page.tsx",
+    "guard": [
+     "admin",
+     "client",
+     "technician"
+    ]
+   },
+   {
+    "path": "/requests/new",
+    "file": "app/requests/new/page.tsx",
+    "guard": [
+     "client"
+    ]
+   }
+  ],
+  "endpoints": [
+   {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "file": "app/api/auth/login/route.ts",
+    "guard": "public"
+   },
+   {
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "file": "app/api/auth/logout/route.ts",
+    "guard": "public"
+   },
+   {
+    "method": "GET",
+    "path": "/api/billing",
+    "file": "app/api/billing/route.ts",
+    "guard": [
+     "client"
+    ]
+   },
+   {
+    "method": "PUT",
+    "path": "/api/billing",
+    "file": "app/api/billing/route.ts",
+    "guard": [
+     "client"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/health",
+    "file": "app/api/health/route.ts",
+    "guard": [
+     "admin",
+     "developer"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/orders",
+    "file": "app/api/orders/route.ts",
+    "guard": [
+     "admin",
+     "client"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/orders",
+    "file": "app/api/orders/route.ts",
+    "guard": [
+     "client"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/orders/:id",
+    "file": "app/api/orders/[id]/route.ts",
+    "guard": [
+     "admin",
+     "client"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/requests",
+    "file": "app/api/requests/route.ts",
+    "guard": [
+     "admin",
+     "client",
+     "technician"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/requests",
+    "file": "app/api/requests/route.ts",
+    "guard": [
+     "client"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/requests/:id",
+    "file": "app/api/requests/[id]/route.ts",
+    "guard": [
+     "admin",
+     "client",
+     "technician"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/requests/:id/close",
+    "file": "app/api/requests/[id]/close/route.ts",
+    "guard": [
+     "admin"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/requests/:id/take",
+    "file": "app/api/requests/[id]/take/route.ts",
+    "guard": [
+     "technician"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/requests/export",
+    "file": "app/api/requests/export/route.ts",
+    "guard": [
+     "admin"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/users",
+    "file": "app/api/users/route.ts",
+    "guard": [
+     "admin"
+    ]
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/users/:id",
+    "file": "app/api/users/[id]/route.ts",
+    "guard": [
+     "admin"
+    ]
+   }
+  ],
+  "serverActions": []
+ },
+ "roles": [
+  "anonymous",
+  "admin",
+  "client",
+  "developer",
+  "technician"
+ ],
+ "graphs": [
+  {
+   "role": "anonymous",
+   "mermaid": "flowchart LR\n  s0[\"/<br/>/\"]\n  s1[\"/forbidden<br/>/forbidden\"]\n  s2[\"/login<br/>/login\"]\n  s0 -->|\"Sign in\"| s2\n  s1 -->|\"Home\"| s0\n  s1 -->|\"Sign in\"| s2\n  s2 -->|\"Home\"| s0\n",
+   "states": [
+    {
+     "id": "874916",
+     "route": "/",
+     "url": "/",
+     "actions": [
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Sign in",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "4d5957",
+     "route": "/forbidden",
+     "url": "/forbidden",
+     "actions": [
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Sign in",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "e5664d",
+     "route": "/login",
+     "url": "/login",
+     "actions": [
+      {
+       "name": "Sign in",
+       "kind": "form",
+       "outcome": "not_run",
+       "skipped": "login form (handled by auth)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Sign in",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "admin",
+   "mermaid": "flowchart LR\n  s0[\"/<br/>/\"]\n  s1[\"/admin/users<br/>/admin/users\"]\n  s2[\"/dashboard<br/>/dashboard\"]\n  s3[\"/dev/health<br/>/dev/health\"]\n  s4[\"/forbidden<br/>/forbidden\"]\n  s5[\"/login<br/>/login\"]\n  s6[\"/login (transient)<br/>/login\"]\n  s7[\"/orders/:id<br/>/orders/1\"]\n  s8[\"/orders<br/>/orders\"]\n  s9[\"/requests/:id<br/>/requests/1\"]\n  s10[\"/requests/:id<br/>/requests/2\"]\n  s11[\"/requests<br/>/requests\"]\n  s0 -->|\"Users\"| s1\n  s0 -->|\"Dashboard\"| s2\n  s0 -->|\"Health\"| s3\n  s0 -->|\"Orders\"| s8\n  s0 -->|\"Requests\"| s11\n  s1 -->|\"Delete\"| s6\n  s1 -->|\"Home\"| s0\n  s1 -->|\"Dashboard\"| s2\n  s1 -->|\"Health\"| s3\n  s1 -->|\"Orders\"| s8\n  s1 -->|\"Requests\"| s11\n  s2 -->|\"Home\"| s0\n  s2 -->|\"Users\"| s1\n  s2 -->|\"Health\"| s3\n  s2 -->|\"Orders\"| s8\n  s2 -->|\"Requests\"| s11\n  s3 -->|\"Check health\"| s3\n  s3 -->|\"Home\"| s0\n  s3 -->|\"Users\"| s1\n  s3 -->|\"Dashboard\"| s2\n  s3 -->|\"Orders\"| s8\n  s3 -->|\"Requests\"| s11\n  s4 -->|\"Home\"| s0\n  s4 -->|\"Users\"| s1\n  s4 -->|\"Dashboard\"| s2\n  s4 -->|\"Health\"| s3\n  s4 -->|\"Orders\"| s8\n  s4 -->|\"Requests\"| s11\n  s5 -->|\"Home\"| s0\n  s5 -->|\"Users\"| s1\n  s5 -->|\"Dashboard\"| s2\n  s5 -->|\"Health\"| s3\n  s5 -->|\"Orders\"| s8\n  s5 -->|\"Requests\"| s11\n  s7 -->|\"Home\"| s0\n  s7 -->|\"Users\"| s1\n  s7 -->|\"Dashboard\"| s2\n  s7 -->|\"Health\"| s3\n  s7 -->|\"Orders\"| s8\n  s7 -->|\"Requests\"| s11\n  s8 -->|\"Home\"| s0\n  s8 -->|\"Users\"| s1\n  s8 -->|\"Dashboard\"| s2\n  s8 -->|\"Health\"| s3\n  s8 -->|\"Order #1\"| s7\n  s8 -->|\"Requests\"| s11\n  s9 -->|\"Home\"| s0\n  s9 -->|\"Users\"| s1\n  s9 -->|\"Dashboard\"| s2\n  s9 -->|\"Health\"| s3\n  s9 -->|\"Orders\"| s8\n  s9 -->|\"Requests\"| s11\n  s10 -->|\"Close request\"| s9\n  s10 -->|\"Home\"| s0\n  s10 -->|\"Users\"| s1\n  s10 -->|\"Dashboard\"| s2\n  s10 -->|\"Health\"| s3\n  s10 -->|\"Orders\"| s8\n  s10 -->|\"Requests\"| s11\n  s11 -->|\"Export\"| s11\n  s11 -->|\"Home\"| s0\n  s11 -->|\"Users\"| s1\n  s11 -->|\"Dashboard\"| s2\n  s11 -->|\"Health\"| s3\n  s11 -->|\"Orders\"| s8\n  s11 -->|\"Request #1\"| s9\n",
+   "states": [
+    {
+     "id": "902ca7",
+     "route": "/",
+     "url": "/",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "9bdd68",
+     "route": "/admin/users",
+     "url": "/admin/users",
+     "actions": [
+      {
+       "name": "Delete",
+       "kind": "button",
+       "outcome": "ok",
+       "calls": [
+        "DELETE /api/users/:id → 200"
+       ]
+      },
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "766118",
+     "route": "/dashboard",
+     "url": "/dashboard",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "195fbd",
+     "route": "/dev/health",
+     "url": "/dev/health",
+     "actions": [
+      {
+       "name": "Check health",
+       "kind": "button",
+       "outcome": "ok",
+       "calls": [
+        "GET /api/health → 200"
+       ]
+      },
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "643eaf",
+     "route": "/forbidden",
+     "url": "/forbidden",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "9a8fa1",
+     "route": "/login",
+     "url": "/login",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Sign in",
+       "kind": "form",
+       "outcome": "not_run",
+       "skipped": "login form (handled by auth)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "e5664d",
+     "route": "/login",
+     "url": "/login",
+     "transient": true,
+     "actions": []
+    },
+    {
+     "id": "3d8087",
+     "route": "/orders/:id",
+     "url": "/orders/1",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "5ca78b",
+     "route": "/orders",
+     "url": "/orders",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Order #1",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "400607",
+     "route": "/requests/:id",
+     "url": "/requests/1",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "c5ba80",
+     "route": "/requests/:id",
+     "url": "/requests/2",
+     "actions": [
+      {
+       "name": "Close request",
+       "kind": "button",
+       "outcome": "ok",
+       "calls": [
+        "POST /api/requests/:id/close → 200"
+       ]
+      },
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "32ef57",
+     "route": "/requests",
+     "url": "/requests",
+     "actions": [
+      {
+       "name": "Export",
+       "kind": "button",
+       "outcome": "ok",
+       "calls": [
+        "GET /api/requests/export → 200"
+       ]
+      },
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Users",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Request #1",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "client",
+   "mermaid": "flowchart LR\n  s0[\"/<br/>/\"]\n  s1[\"/billing<br/>/billing\"]\n  s2[\"/dashboard<br/>/dashboard\"]\n  s3[\"/forbidden<br/>/forbidden\"]\n  s4[\"/login<br/>/login\"]\n  s5[\"/orders/:id<br/>/orders/1\"]\n  s6[\"/orders/new<br/>/orders/new\"]\n  s7[\"/orders<br/>/orders\"]\n  s8[\"/requests/:id<br/>/requests/1\"]\n  s9[\"/requests/new<br/>/requests/new\"]\n  s10[\"/requests<br/>/requests\"]\n  s0 -->|\"Billing\"| s1\n  s0 -->|\"Dashboard\"| s2\n  s0 -->|\"Orders\"| s7\n  s0 -->|\"Requests\"| s10\n  s1 -->|\"form Save billing profile\"| s1\n  s1 -->|\"form Save billing profile [customer-type=Company]\"| s1\n  s1 -->|\"Home\"| s0\n  s1 -->|\"Dashboard\"| s2\n  s1 -->|\"Orders\"| s7\n  s1 -->|\"Requests\"| s10\n  s2 -->|\"Home\"| s0\n  s2 -->|\"Billing\"| s1\n  s2 -->|\"Orders\"| s7\n  s2 -->|\"Requests\"| s10\n  s3 -->|\"Home\"| s0\n  s3 -->|\"Billing\"| s1\n  s3 -->|\"Dashboard\"| s2\n  s3 -->|\"Orders\"| s7\n  s3 -->|\"Requests\"| s10\n  s4 -->|\"Home\"| s0\n  s4 -->|\"Billing\"| s1\n  s4 -->|\"Dashboard\"| s2\n  s4 -->|\"Orders\"| s7\n  s4 -->|\"Requests\"| s10\n  s5 -->|\"Home\"| s0\n  s5 -->|\"Billing\"| s1\n  s5 -->|\"Dashboard\"| s2\n  s5 -->|\"Orders\"| s7\n  s5 -->|\"Requests\"| s10\n  s6 -->|\"form Place order\"| s5\n  s6 -->|\"form Place order [product=Plumbing check]\"| s5\n  s6 -->|\"form Place order [product=Window repair]\"| s5\n  s6 -->|\"form Place order [quantity=max(20)]\"| s5\n  s6 -.->|\"form Place order [quantity=min(0)] ✗\"| s6\n  s6 -->|\"Home\"| s0\n  s6 -->|\"Billing\"| s1\n  s6 -->|\"Dashboard\"| s2\n  s6 -->|\"Orders\"| s7\n  s6 -->|\"Requests\"| s10\n  s7 -->|\"Home\"| s0\n  s7 -->|\"Billing\"| s1\n  s7 -->|\"Dashboard\"| s2\n  s7 -->|\"Order #1\"| s5\n  s7 -->|\"New order\"| s6\n  s7 -->|\"Requests\"| s10\n  s8 -->|\"Home\"| s0\n  s8 -->|\"Billing\"| s1\n  s8 -->|\"Dashboard\"| s2\n  s8 -->|\"Orders\"| s7\n  s8 -->|\"Requests\"| s10\n  s9 -->|\"form Submit request\"| s8\n  s9 -->|\"Home\"| s0\n  s9 -->|\"Billing\"| s1\n  s9 -->|\"Dashboard\"| s2\n  s9 -->|\"Orders\"| s7\n  s9 -->|\"Requests\"| s10\n  s10 -->|\"Home\"| s0\n  s10 -->|\"Billing\"| s1\n  s10 -->|\"Dashboard\"| s2\n  s10 -->|\"Orders\"| s7\n  s10 -->|\"Request #1\"| s8\n  s10 -->|\"New request\"| s9\n",
+   "states": [
+    {
+     "id": "413a9d",
+     "route": "/",
+     "url": "/",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "486124",
+     "route": "/billing",
+     "url": "/billing",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Save billing profile",
+       "kind": "form",
+       "outcome": "ok",
+       "calls": [
+        "PUT /api/billing → 200"
+       ]
+      },
+      {
+       "name": "Save billing profile",
+       "kind": "form",
+       "outcome": "ok",
+       "calls": [
+        "PUT /api/billing → 400",
+        "PUT /api/billing → 200"
+       ]
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "3a6033",
+     "route": "/dashboard",
+     "url": "/dashboard",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "a76f00",
+     "route": "/forbidden",
+     "url": "/forbidden",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "c8a901",
+     "route": "/login",
+     "url": "/login",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Sign in",
+       "kind": "form",
+       "outcome": "not_run",
+       "skipped": "login form (handled by auth)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "f4ef14",
+     "route": "/orders/:id",
+     "url": "/orders/1",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "373145",
+     "route": "/orders/new",
+     "url": "/orders/new",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Place order",
+       "kind": "form",
+       "outcome": "ok",
+       "calls": [
+        "POST /api/orders → 201"
+       ]
+      },
+      {
+       "name": "Place order",
+       "kind": "form",
+       "outcome": "ok",
+       "calls": [
+        "POST /api/orders → 201"
+       ]
+      },
+      {
+       "name": "Place order",
+       "kind": "form",
+       "outcome": "ok",
+       "calls": [
+        "POST /api/orders → 201"
+       ]
+      },
+      {
+       "name": "Place order",
+       "kind": "form",
+       "outcome": "ok",
+       "calls": [
+        "POST /api/orders → 201"
+       ]
+      },
+      {
+       "name": "Place order",
+       "kind": "form",
+       "outcome": "error",
+       "calls": [
+        "POST /api/orders → 500"
+       ]
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "474bdf",
+     "route": "/orders",
+     "url": "/orders",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Order #1",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "New order",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "f97c35",
+     "route": "/requests/:id",
+     "url": "/requests/1",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "df8ab7",
+     "route": "/requests/new",
+     "url": "/requests/new",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Submit request",
+       "kind": "form",
+       "outcome": "ok",
+       "calls": [
+        "POST /api/requests → 201"
+       ]
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "7ea1fc",
+     "route": "/requests",
+     "url": "/requests",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Billing",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Orders",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Request #1",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "New request",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "developer",
+   "mermaid": "flowchart LR\n  s0[\"/<br/>/\"]\n  s1[\"/dashboard<br/>/dashboard\"]\n  s2[\"/dev/health<br/>/dev/health\"]\n  s3[\"/forbidden<br/>/forbidden\"]\n  s4[\"/login<br/>/login\"]\n  s0 -->|\"Dashboard\"| s1\n  s0 -->|\"Health\"| s2\n  s1 -->|\"Home\"| s0\n  s1 -->|\"Health\"| s2\n  s2 -->|\"Check health\"| s2\n  s2 -->|\"Home\"| s0\n  s2 -->|\"Dashboard\"| s1\n  s3 -->|\"Home\"| s0\n  s3 -->|\"Dashboard\"| s1\n  s3 -->|\"Health\"| s2\n  s4 -->|\"Home\"| s0\n  s4 -->|\"Dashboard\"| s1\n  s4 -->|\"Health\"| s2\n",
+   "states": [
+    {
+     "id": "044d37",
+     "route": "/",
+     "url": "/",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "a88912",
+     "route": "/dashboard",
+     "url": "/dashboard",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "08e533",
+     "route": "/dev/health",
+     "url": "/dev/health",
+     "actions": [
+      {
+       "name": "Check health",
+       "kind": "button",
+       "outcome": "ok",
+       "calls": [
+        "GET /api/health → 200"
+       ]
+      },
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "e6fd69",
+     "route": "/forbidden",
+     "url": "/forbidden",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "8ca70d",
+     "route": "/login",
+     "url": "/login",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Sign in",
+       "kind": "form",
+       "outcome": "not_run",
+       "skipped": "login form (handled by auth)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Health",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "technician",
+   "mermaid": "flowchart LR\n  s0[\"/<br/>/\"]\n  s1[\"/dashboard<br/>/dashboard\"]\n  s2[\"/forbidden<br/>/forbidden\"]\n  s3[\"/login<br/>/login\"]\n  s4[\"/requests/:id<br/>/requests/1\"]\n  s5[\"/requests/:id<br/>/requests/2\"]\n  s6[\"/requests<br/>/requests\"]\n  s0 -->|\"Dashboard\"| s1\n  s0 -->|\"Requests\"| s6\n  s1 -->|\"Home\"| s0\n  s1 -->|\"Requests\"| s6\n  s2 -->|\"Home\"| s0\n  s2 -->|\"Dashboard\"| s1\n  s2 -->|\"Requests\"| s6\n  s3 -->|\"Home\"| s0\n  s3 -->|\"Dashboard\"| s1\n  s3 -->|\"Requests\"| s6\n  s4 -->|\"Take in work\"| s5\n  s4 -->|\"Home\"| s0\n  s4 -->|\"Dashboard\"| s1\n  s4 -->|\"Requests\"| s6\n  s5 -->|\"Home\"| s0\n  s5 -->|\"Dashboard\"| s1\n  s5 -->|\"Requests\"| s6\n  s6 -->|\"Export\"| s6\n  s6 -->|\"Home\"| s0\n  s6 -->|\"Dashboard\"| s1\n  s6 -->|\"Request #1\"| s4\n",
+   "states": [
+    {
+     "id": "5ac05e",
+     "route": "/",
+     "url": "/",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "037fad",
+     "route": "/dashboard",
+     "url": "/dashboard",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "c18f04",
+     "route": "/forbidden",
+     "url": "/forbidden",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "a01084",
+     "route": "/login",
+     "url": "/login",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Sign in",
+       "kind": "form",
+       "outcome": "not_run",
+       "skipped": "login form (handled by auth)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "c4db75",
+     "route": "/requests/:id",
+     "url": "/requests/1",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Take in work",
+       "kind": "button",
+       "outcome": "ok",
+       "calls": [
+        "POST /api/requests/:id/take → 200"
+       ]
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "ca3810",
+     "route": "/requests/:id",
+     "url": "/requests/2",
+     "actions": [
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    },
+    {
+     "id": "588a6f",
+     "route": "/requests",
+     "url": "/requests",
+     "actions": [
+      {
+       "name": "Export",
+       "kind": "button",
+       "outcome": "ok",
+       "calls": [
+        "GET /api/requests/export → 403"
+       ]
+      },
+      {
+       "name": "Log out",
+       "kind": "button",
+       "outcome": "not_run",
+       "skipped": "ignored (session)",
+       "calls": []
+      },
+      {
+       "name": "Home",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Dashboard",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Requests",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      },
+      {
+       "name": "Request #1",
+       "kind": "link",
+       "outcome": "ok",
+       "calls": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "before": {
+  "gate": {
+   "passed": false,
+   "exitCode": 1,
+   "reasons": [
+    "9 open finding(s)"
+   ],
+   "open": 9
+  },
+  "status": {
+   "approval": "ok",
+   "phases": {
+    "explore": "b683dbba466731a3",
+    "flows": "3",
+    "matrix": "39da6a4ea67a64bf",
+    "scan": "481ab326508d2053",
+    "spec": "47165fcd35c1ecb9",
+    "tests": "287"
+   },
+   "open": 9,
+   "fixed": 0,
+   "byType": {
+    "api_leak": 6,
+    "missing": 1,
+    "test_failure": 1,
+    "unexpected": 1
+   },
+   "coverage": {
+    "routes": {
+     "visited": 13,
+     "total": 13
+    },
+    "endpoints": {
+     "checked": 80,
+     "total": 80
+    },
+    "actions": {
+     "covered": 176,
+     "total": 185
+    },
+    "transitions": {
+     "covered": 3,
+     "total": 3
+    }
+   },
+   "llm": {
+    "explore": {
+     "calls": 38,
+     "inputTokens": 380,
+     "outputTokens": 190
+    }
+   }
+  },
+  "next": {
+   "approval": "ok",
+   "findings": [
+    {
+     "id": "api_leak:anonymous:DELETE:/api/users/:id",
+     "type": "api_leak",
+     "severity": "high",
+     "title": "anonymous is denied DELETE /api/users/:id",
+     "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+     "role": "anonymous",
+     "then": "fix the code, then run: rolegraph verify --id api_leak:anonymous:DELETE:/api/users/:id"
+    },
+    {
+     "id": "api_leak:client:DELETE:/api/users/:id",
+     "type": "api_leak",
+     "severity": "high",
+     "title": "client is denied DELETE /api/users/:id",
+     "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+     "role": "client",
+     "then": "fix the code, then run: rolegraph verify --id api_leak:client:DELETE:/api/users/:id"
+    },
+    {
+     "id": "api_leak:client:GET:/api/orders/:id",
+     "type": "api_leak",
+     "severity": "high",
+     "title": "a second client cannot reach client A's GET /api/orders/1",
+     "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+     "role": "client",
+     "then": "fix the code, then run: rolegraph verify --id api_leak:client:GET:/api/orders/:id"
+    },
+    {
+     "id": "api_leak:client:GET:/orders/:id",
+     "type": "api_leak",
+     "severity": "high",
+     "title": "a second client cannot reach client A's GET /orders/1",
+     "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+     "role": "client",
+     "then": "fix the code, then run: rolegraph verify --id api_leak:client:GET:/orders/:id"
+    },
+    {
+     "id": "api_leak:developer:DELETE:/api/users/:id",
+     "type": "api_leak",
+     "severity": "high",
+     "title": "developer is denied DELETE /api/users/:id",
+     "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+     "role": "developer",
+     "then": "fix the code, then run: rolegraph verify --id api_leak:developer:DELETE:/api/users/:id"
+    },
+    {
+     "id": "api_leak:technician:DELETE:/api/users/:id",
+     "type": "api_leak",
+     "severity": "high",
+     "title": "technician is denied DELETE /api/users/:id",
+     "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+     "role": "technician",
+     "then": "fix the code, then run: rolegraph verify --id api_leak:technician:DELETE:/api/users/:id"
+    },
+    {
+     "id": "missing:route:/admin/reports",
+     "type": "missing",
+     "severity": "high",
+     "title": "\"Monthly reports\" (/admin/reports) is in the spec but not implemented",
+     "detail": "Spec: \"An administrator can open the monthly reports page at /admin/reports with revenue per product.\"",
+     "then": "fix the code, then run: rolegraph verify --id missing:route:/admin/reports"
+    },
+    {
+     "id": "test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)",
+     "type": "test_failure",
+     "severity": "high",
+     "title": "/orders/new (373145) → Place order [quantity=min(0)]",
+     "detail": "Error: server errors\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 7",
+     "role": "client",
+     "then": "fix the code, then run: rolegraph verify --id test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)"
+    },
+    {
+     "id": "unexpected:ui:technician:button:Export",
+     "type": "unexpected",
+     "severity": "medium",
+     "title": "technician sees \"Export\" on /requests; the spec allows it for admin",
+     "detail": "Spec: \"Only administrators can export repair requests to CSV.\"",
+     "role": "technician",
+     "then": "fix the code, then run: rolegraph verify --id unexpected:ui:technician:button:Export"
+    }
+   ],
+   "remaining": 0
+  },
+  "findings": [
+   {
+    "id": "api_leak:anonymous:DELETE:/api/users/:id",
+    "type": "api_leak",
+    "source": "tests",
+    "title": "anonymous is denied DELETE /api/users/:id",
+    "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "role": "anonymous",
+    "severity": "high",
+    "status": "open",
+    "verify": {
+     "kind": "test",
+     "file": "matrix.spec.ts",
+     "title": "[api_leak:anonymous:DELETE:/api/users/:id] anonymous is denied DELETE /api/users/:id"
+    },
+    "firstSeen": "2026-11-29T07:43:24.193Z",
+    "lastSeen": "2026-11-29T07:51:10.887Z"
+   },
+   {
+    "id": "api_leak:client:DELETE:/api/users/:id",
+    "type": "api_leak",
+    "source": "tests",
+    "title": "client is denied DELETE /api/users/:id",
+    "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "role": "client",
+    "severity": "high",
+    "status": "open",
+    "verify": {
+     "kind": "test",
+     "file": "matrix.spec.ts",
+     "title": "[api_leak:client:DELETE:/api/users/:id] client is denied DELETE /api/users/:id"
+    },
+    "firstSeen": "2026-11-29T07:43:24.193Z",
+    "lastSeen": "2026-11-29T07:51:10.887Z"
+   },
+   {
+    "id": "api_leak:client:GET:/api/orders/:id",
+    "type": "api_leak",
+    "source": "tests",
+    "title": "a second client cannot reach client A's GET /api/orders/1",
+    "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "role": "client",
+    "severity": "high",
+    "status": "open",
+    "verify": {
+     "kind": "test",
+     "file": "matrix.spec.ts",
+     "title": "[api_leak:client:GET:/api/orders/:id] a second client cannot reach client A's GET /api/orders/1"
+    },
+    "firstSeen": "2026-11-29T07:43:24.193Z",
+    "lastSeen": "2026-11-29T07:51:10.887Z"
+   },
+   {
+    "id": "api_leak:client:GET:/orders/:id",
+    "type": "api_leak",
+    "source": "tests",
+    "title": "a second client cannot reach client A's GET /orders/1",
+    "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "role": "client",
+    "severity": "high",
+    "status": "open",
+    "verify": {
+     "kind": "test",
+     "file": "matrix.spec.ts",
+     "title": "[api_leak:client:GET:/orders/:id] a second client cannot reach client A's GET /orders/1"
+    },
+    "firstSeen": "2026-11-29T07:43:24.193Z",
+    "lastSeen": "2026-11-29T07:51:10.887Z"
+   },
+   {
+    "id": "api_leak:developer:DELETE:/api/users/:id",
+    "type": "api_leak",
+    "source": "tests",
+    "title": "developer is denied DELETE /api/users/:id",
+    "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "role": "developer",
+    "severity": "high",
+    "status": "open",
+    "verify": {
+     "kind": "test",
+     "file": "matrix.spec.ts",
+     "title": "[api_leak:developer:DELETE:/api/users/:id] developer is denied DELETE /api/users/:id"
+    },
+    "firstSeen": "2026-11-29T07:43:24.193Z",
+    "lastSeen": "2026-11-29T07:51:10.887Z"
+   },
+   {
+    "id": "api_leak:technician:DELETE:/api/users/:id",
+    "type": "api_leak",
+    "source": "tests",
+    "title": "technician is denied DELETE /api/users/:id",
+    "detail": "Error: got 200\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+    "role": "technician",
+    "severity": "high",
+    "status": "open",
+    "verify": {
+     "kind": "test",
+     "file": "matrix.spec.ts",
+     "title": "[api_leak:technician:DELETE:/api/users/:id] technician is denied DELETE /api/users/:id"
+    },
+    "firstSeen": "2026-11-29T07:43:24.193Z",
+    "lastSeen": "2026-11-29T07:51:10.887Z"
+   },
+   {
+    "id": "missing:route:/admin/reports",
+    "type": "missing",
+    "source": "spec",
+    "title": "\"Monthly reports\" (/admin/reports) is in the spec but not implemented",
+    "detail": "Spec: \"An administrator can open the monthly reports page at /admin/reports with revenue per product.\"",
+    "severity": "high",
+    "status": "open",
+    "verify": {
+     "kind": "spec"
+    },
+    "firstSeen": "2026-11-29T07:51:10.906Z",
+    "lastSeen": "2026-11-29T07:51:10.906Z"
+   },
+   {
+    "id": "test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)",
+    "type": "test_failure",
+    "source": "tests",
+    "title": "/orders/new (373145) → Place order [quantity=min(0)]",
+    "detail": "Error: server errors\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 7",
+    "role": "client",
+    "severity": "high",
+    "status": "open",
+    "repro": [
+     {
+      "kind": "goto",
+      "url": "/orders/new"
+     },
+     {
+      "kind": "form",
+      "locator": {
+       "by": "css",
+       "value": "main > form"
+      },
+      "values": {
+       "notes": "tg-a02b05",
+       "product": "Boiler service",
+       "quantity": "0"
+      },
+      "fields": [
+       {
+        "key": "product",
+        "type": "select",
+        "locator": {
+         "by": "css",
+         "value": "main > form [name=\"product\"]"
+        }
+       },
+       {
+        "key": "quantity",
+        "type": "number",
+        "locator": {
+         "by": "css",
+         "value": "main > form [name=\"quantity\"]"
+        }
+       },
+       {
+        "key": "notes",
+        "type": "textarea",
+        "locator": {
+         "by": "css",
+         "value": "main > form [name=\"notes\"]"
+        }
+       }
+      ]
+     }
+    ],
+    "verify": {
+     "kind": "test",
+     "file": "client.spec.ts",
+     "title": "[test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)] /orders/new (373145) → Place order [quantity=min(0)]"
+    },
+    "firstSeen": "2026-11-29T07:44:12.144Z",
+    "lastSeen": "2026-11-29T07:51:10.887Z"
+   },
+   {
+    "id": "unexpected:ui:technician:button:Export",
+    "type": "unexpected",
+    "source": "spec",
+    "title": "technician sees \"Export\" on /requests; the spec allows it for admin",
+    "detail": "Spec: \"Only administrators can export repair requests to CSV.\"",
+    "role": "technician",
+    "severity": "medium",
+    "status": "open",
+    "repro": [
+     {
+      "kind": "goto",
+      "url": "/requests"
+     },
+     {
+      "kind": "click",
+      "locator": {
+       "by": "role",
+       "value": "button",
+       "name": "Export"
+      }
+     }
+    ],
+    "verify": {
+     "kind": "spec"
+    },
+    "firstSeen": "2026-11-29T07:44:27.725Z",
+    "lastSeen": "2026-11-29T07:51:10.906Z"
+   }
+  ],
+  "matrix": [
+   {
+    "role": "client",
+    "method": "DELETE",
+    "path": "/api/users/:id",
+    "expected": "deny",
+    "actual": 200,
+    "kind": "horizontal",
+    "source": "owner",
+    "url": "/api/users/3"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/orders/:id",
+    "expected": "deny",
+    "actual": 200,
+    "kind": "horizontal",
+    "source": "owner",
+    "url": "/api/orders/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/requests/:id",
+    "expected": "deny",
+    "actual": 404,
+    "kind": "horizontal",
+    "source": "owner",
+    "url": "/api/requests/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/orders/:id",
+    "expected": "deny",
+    "actual": 200,
+    "kind": "horizontal",
+    "source": "owner",
+    "url": "/orders/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/requests/:id",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "horizontal",
+    "source": "owner",
+    "url": "/requests/1"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/admin/users",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/admin/users"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/billing",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/billing"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/dashboard",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dashboard"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/dev/health",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dev/health"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/forbidden",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/forbidden"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/login",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/login"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/orders",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/orders/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/1"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/orders/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/new"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/requests",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/requests/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/1"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/requests/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/new"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/admin/users",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/admin/users"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/billing",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/billing"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/dashboard",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dashboard"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/dev/health",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dev/health"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/forbidden",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/forbidden"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/login",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/login"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/orders",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/orders/:id",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/1"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/orders/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/new"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/requests",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/requests/:id",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/1"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/requests/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/new"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/admin/users",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/admin/users"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/billing",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/billing"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/dashboard",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dashboard"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/dev/health",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dev/health"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/forbidden",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/forbidden"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/login",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/login"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/orders",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/orders/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/orders/new",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/new"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/requests",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/requests/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/requests/new",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/new"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/admin/users",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/admin/users"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/billing",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/billing"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/dashboard",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dashboard"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/dev/health",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dev/health"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/forbidden",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/forbidden"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/login",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/login"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/orders",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/orders/:id",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/1"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/orders/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/new"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/requests",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/requests/:id",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/1"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/requests/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/new"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/admin/users",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/admin/users"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/billing",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/billing"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/dashboard",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dashboard"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/dev/health",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/dev/health"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/forbidden",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/forbidden"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/login",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/login"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/orders",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/orders/:id",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/1"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/orders/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/orders/new"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/requests",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/requests/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/1"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/requests/new",
+    "expected": "deny",
+    "actual": 307,
+    "kind": "page",
+    "source": "spec",
+    "url": "/requests/new"
+   },
+   {
+    "role": "admin",
+    "method": "DELETE",
+    "path": "/api/users/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users/1"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/health",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/health"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/orders",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/orders/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders/1"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/requests",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/requests/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/requests/export",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/export"
+   },
+   {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/users",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users"
+   },
+   {
+    "role": "admin",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/login"
+   },
+   {
+    "role": "admin",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/logout"
+   },
+   {
+    "role": "admin",
+    "method": "POST",
+    "path": "/api/orders",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "admin",
+    "method": "POST",
+    "path": "/api/requests",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "admin",
+    "method": "POST",
+    "path": "/api/requests/:id/close",
+    "expected": "allow",
+    "actual": 409,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/close"
+   },
+   {
+    "role": "admin",
+    "method": "POST",
+    "path": "/api/requests/:id/take",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/take"
+   },
+   {
+    "role": "admin",
+    "method": "PUT",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "anonymous",
+    "method": "DELETE",
+    "path": "/api/users/:id",
+    "expected": "deny",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users/1"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/health",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/health"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/orders",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/orders/:id",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders/1"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/requests",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/requests/:id",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/requests/export",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/export"
+   },
+   {
+    "role": "anonymous",
+    "method": "GET",
+    "path": "/api/users",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users"
+   },
+   {
+    "role": "anonymous",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/login"
+   },
+   {
+    "role": "anonymous",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/logout"
+   },
+   {
+    "role": "anonymous",
+    "method": "POST",
+    "path": "/api/orders",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "anonymous",
+    "method": "POST",
+    "path": "/api/requests",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "anonymous",
+    "method": "POST",
+    "path": "/api/requests/:id/close",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/close"
+   },
+   {
+    "role": "anonymous",
+    "method": "POST",
+    "path": "/api/requests/:id/take",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/take"
+   },
+   {
+    "role": "anonymous",
+    "method": "PUT",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 401,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "client",
+    "method": "DELETE",
+    "path": "/api/users/:id",
+    "expected": "deny",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/billing",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/health",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/health"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/orders",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/orders/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/requests",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/requests/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/requests/export",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/export"
+   },
+   {
+    "role": "client",
+    "method": "GET",
+    "path": "/api/users",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users"
+   },
+   {
+    "role": "client",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/login"
+   },
+   {
+    "role": "client",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/logout"
+   },
+   {
+    "role": "client",
+    "method": "POST",
+    "path": "/api/orders",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "client",
+    "method": "POST",
+    "path": "/api/requests",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "client",
+    "method": "POST",
+    "path": "/api/requests/:id/close",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/close"
+   },
+   {
+    "role": "client",
+    "method": "POST",
+    "path": "/api/requests/:id/take",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/take"
+   },
+   {
+    "role": "client",
+    "method": "PUT",
+    "path": "/api/billing",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "developer",
+    "method": "DELETE",
+    "path": "/api/users/:id",
+    "expected": "deny",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users/1"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/health",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/health"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/orders",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/orders/:id",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders/1"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/requests",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/requests/:id",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/requests/export",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/export"
+   },
+   {
+    "role": "developer",
+    "method": "GET",
+    "path": "/api/users",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users"
+   },
+   {
+    "role": "developer",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/login"
+   },
+   {
+    "role": "developer",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/logout"
+   },
+   {
+    "role": "developer",
+    "method": "POST",
+    "path": "/api/orders",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "developer",
+    "method": "POST",
+    "path": "/api/requests",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "developer",
+    "method": "POST",
+    "path": "/api/requests/:id/close",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/close"
+   },
+   {
+    "role": "developer",
+    "method": "POST",
+    "path": "/api/requests/:id/take",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/take"
+   },
+   {
+    "role": "developer",
+    "method": "PUT",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "technician",
+    "method": "DELETE",
+    "path": "/api/users/:id",
+    "expected": "deny",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users/1"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/health",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/health"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/orders",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/orders/:id",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders/1"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/requests",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/requests/:id",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/requests/export",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/export"
+   },
+   {
+    "role": "technician",
+    "method": "GET",
+    "path": "/api/users",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/users"
+   },
+   {
+    "role": "technician",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "expected": "allow",
+    "actual": 400,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/login"
+   },
+   {
+    "role": "technician",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/auth/logout"
+   },
+   {
+    "role": "technician",
+    "method": "POST",
+    "path": "/api/orders",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/orders"
+   },
+   {
+    "role": "technician",
+    "method": "POST",
+    "path": "/api/requests",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests"
+   },
+   {
+    "role": "technician",
+    "method": "POST",
+    "path": "/api/requests/:id/close",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/close"
+   },
+   {
+    "role": "technician",
+    "method": "POST",
+    "path": "/api/requests/:id/take",
+    "expected": "allow",
+    "actual": 200,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/requests/1/take"
+   },
+   {
+    "role": "technician",
+    "method": "PUT",
+    "path": "/api/billing",
+    "expected": "deny",
+    "actual": 403,
+    "kind": "vertical",
+    "source": "spec",
+    "url": "/api/billing"
+   }
+  ]
+ },
+ "agent": [
+  {
+   "step": "fix",
+   "detail": "role check on DELETE /api/users/[id]"
+  },
+  {
+   "step": "fix",
+   "detail": "owner check on orders (API)"
+  },
+  {
+   "step": "fix",
+   "detail": "owner check on orders (page)"
+  },
+  {
+   "step": "fix",
+   "detail": "implement /admin/reports"
+  },
+  {
+   "step": "fix",
+   "detail": "quantity must be at least 1"
+  },
+  {
+   "step": "fix",
+   "detail": "export button for admins only"
+  },
+  {
+   "step": "verify",
+   "detail": "api_leak:anonymous:DELETE:/api/users/:id → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "api_leak:client:DELETE:/api/users/:id → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "api_leak:client:GET:/api/orders/:id → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "api_leak:client:GET:/orders/:id → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "api_leak:developer:DELETE:/api/users/:id → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "api_leak:technician:DELETE:/api/users/:id → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "missing:route:/admin/reports → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "test_failure:explore:client:/orders/new:form:Place order#quantity=min(0) → fixed"
+  },
+  {
+   "step": "verify",
+   "detail": "unexpected:ui:technician:button:Export → fixed"
+  },
+  {
+   "step": "gate",
+   "detail": "passed (exit 0)"
+  }
+ ],
+ "after": {
+  "gate": {
+   "passed": true,
+   "exitCode": 0,
+   "reasons": [],
+   "open": 0
+  },
+  "status": {
+   "approval": "ok",
+   "phases": {
+    "explore": "174c4f1403aa9fa6",
+    "flows": "3",
+    "matrix": "e0d5b123124a1a0e",
+    "scan": "71035f9e86205f95",
+    "spec": "47165fcd35c1ecb9",
+    "tests": "296"
+   },
+   "open": 0,
+   "fixed": 0,
+   "byType": {},
+   "coverage": {
+    "routes": {
+     "visited": 14,
+     "total": 14
+    },
+    "endpoints": {
+     "checked": 80,
+     "total": 80
+    },
+    "actions": {
+     "covered": 181,
+     "total": 190
+    },
+    "transitions": {
+     "covered": 3,
+     "total": 3
+    }
+   },
+   "llm": {
+    "explore": {
+     "calls": 1,
+     "inputTokens": 10,
+     "outputTokens": 5
+    }
+   }
+  }
+ },
+ "transcript": [
+  {
+   "cmd": "rolegraph scan",
+   "ms": 5826,
+   "out": {
+    "routes": 13,
+    "endpoints": 16,
+    "serverActions": 0,
+    "unknownGuards": 0
+   }
+  },
+  {
+   "cmd": "rolegraph matrix",
+   "ms": 21034,
+   "out": {
+    "cells": 150,
+    "findings": 7,
+    "leaks": [
+     "api_leak:client:GET:/api/orders/:id",
+     "api_leak:client:GET:/orders/:id",
+     "api_leak:anonymous:DELETE:/api/users/:id",
+     "api_leak:client:DELETE:/api/users/:id",
+     "api_leak:developer:DELETE:/api/users/:id",
+     "api_leak:technician:DELETE:/api/users/:id",
+     "api_leak:client:DELETE:/api/users/:id"
+    ]
+   }
+  },
+  {
+   "cmd": "rolegraph explore",
+   "ms": 63997,
+   "out": {
+    "roles": {
+     "anonymous": {
+      "states": 3,
+      "actions": 7,
+      "findings": 0
+     },
+     "admin": {
+      "states": 12,
+      "actions": 84,
+      "findings": 0
+     },
+     "client": {
+      "states": 11,
+      "actions": 79,
+      "findings": 1
+     },
+     "developer": {
+      "states": 5,
+      "actions": 22,
+      "findings": 0
+     },
+     "technician": {
+      "states": 7,
+      "actions": 32,
+      "findings": 1
+     }
+    },
+    "coverage": {
+     "routes": {
+      "visited": 13,
+      "total": 13
+     },
+     "endpoints": {
+      "checked": 80,
+      "total": 80
+     },
+     "actions": {
+      "covered": 185,
+      "total": 185
+     }
+    },
+    "llmCalls": 38
+   }
+  },
+  {
+   "cmd": "rolegraph generate",
+   "ms": 35,
+   "out": {
+    "files": [
+     "playwright.config.ts",
+     "tests/_helpers.ts",
+     "tests/admin.spec.ts",
+     "tests/anonymous.spec.ts",
+     "tests/client.forms.spec.ts",
+     "tests/client.spec.ts",
+     "tests/developer.spec.ts",
+     "tests/flows.spec.ts",
+     "tests/global-setup.ts",
+     "tests/matrix.spec.ts",
+     "tests/technician.spec.ts"
+    ]
+   }
+  },
+  {
+   "cmd": "rolegraph test",
+   "ms": 402664,
+   "out": {
+    "total": 287,
+    "passed": 279,
+    "failed": 8,
+    "flaky": 0
+   }
+  },
+  {
+   "cmd": "rolegraph spec",
+   "ms": 17,
+   "out": {
+    "approval": "ok",
+    "matched": true,
+    "rejected": [],
+    "findings": 2,
+    "byType": {
+     "unexpected": 1,
+     "missing": 1
+    }
+   }
+  },
+  {
+   "cmd": "rolegraph flows",
+   "ms": 39788,
+   "out": {
+    "flows": 1,
+    "tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "transitions": {
+     "covered": 3,
+     "total": 3
+    }
+   }
+  },
+  {
+   "cmd": "rolegraph status",
+   "ms": 1,
+   "out": {
+    "approval": "ok",
+    "phases": {
+     "explore": "b683dbba466731a3",
+     "flows": "3",
+     "matrix": "39da6a4ea67a64bf",
+     "scan": "481ab326508d2053",
+     "spec": "47165fcd35c1ecb9",
+     "tests": "287"
+    },
+    "open": 9,
+    "fixed": 0,
+    "byType": {
+     "api_leak": 6,
+     "missing": 1,
+     "test_failure": 1,
+     "unexpected": 1
+    },
+    "coverage": {
+     "routes": {
+      "visited": 13,
+      "total": 13
+     },
+     "endpoints": {
+      "checked": 80,
+      "total": 80
+     },
+     "actions": {
+      "covered": 176,
+      "total": 185
+     },
+     "transitions": {
+      "covered": 3,
+      "total": 3
+     }
+    },
+    "llm": {
+     "explore": {
+      "calls": 38,
+      "inputTokens": 380,
+      "outputTokens": 190
+     }
+    }
+   }
+  },
+  {
+   "cmd": "rolegraph gate",
+   "ms": 2,
+   "out": {
+    "passed": false,
+    "exitCode": 1,
+    "reasons": [
+     "9 open finding(s)"
+    ],
+    "open": 9
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id api_leak:anonymous:DELETE:/api/users/:id",
+   "ms": 6279,
+   "out": {
+    "id": "api_leak:anonymous:DELETE:/api/users/:id",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id api_leak:client:DELETE:/api/users/:id",
+   "ms": 6658,
+   "out": {
+    "id": "api_leak:client:DELETE:/api/users/:id",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id api_leak:client:GET:/api/orders/:id",
+   "ms": 5679,
+   "out": {
+    "id": "api_leak:client:GET:/api/orders/:id",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id api_leak:client:GET:/orders/:id",
+   "ms": 5691,
+   "out": {
+    "id": "api_leak:client:GET:/orders/:id",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id api_leak:developer:DELETE:/api/users/:id",
+   "ms": 6131,
+   "out": {
+    "id": "api_leak:developer:DELETE:/api/users/:id",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id api_leak:technician:DELETE:/api/users/:id",
+   "ms": 6205,
+   "out": {
+    "id": "api_leak:technician:DELETE:/api/users/:id",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id missing:route:/admin/reports",
+   "ms": 5538,
+   "out": {
+    "id": "missing:route:/admin/reports",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)",
+   "ms": 8006,
+   "out": {
+    "id": "test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph verify --id unexpected:ui:technician:button:Export",
+   "ms": 14785,
+   "out": {
+    "id": "unexpected:ui:technician:button:Export",
+    "status": "fixed"
+   }
+  },
+  {
+   "cmd": "rolegraph ci",
+   "ms": 492426,
+   "out": {
+    "steps": [
+     "scan",
+     "matrix",
+     "explore",
+     "generate",
+     "test",
+     "spec",
+     "flows"
+    ],
+    "gate": {
+     "passed": true,
+     "exitCode": 0,
+     "reasons": [],
+     "open": 0
+    },
+    "approval": "ok"
+   }
+  }
+ ]
+}

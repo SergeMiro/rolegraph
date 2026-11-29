@@ -9,6 +9,9 @@ prove production readiness, business logic the spec doesn't describe, races, loa
 
 First version: **Next.js App Router + TypeScript** only.
 
+**See a recorded run on the demo app:** https://sergemiro.github.io/rolegraph/ (role graphs, the role × endpoint
+matrix with its leaks, findings, and the agent's fix → verify → gate loop).
+
 ## Principles
 
 1. **Three sources of truth.** The spec (what was meant), the code (what was built), the runtime (what works).
@@ -51,7 +54,7 @@ field that only an LLM (or a fixture) can fill.
 
 ## Using it in your project
 
-Not on npm yet (the name `rolegraph` is taken there). Install from GitHub; the package builds itself on install:
+Not published to npm yet. Install from GitHub; the package builds itself on install:
 
 ```bash
 npm i -D github:SergeMiro/rolegraph @playwright/test
@@ -161,6 +164,7 @@ and any failure falls back to the non-LLM path. `llm.maxCalls` caps calls per ru
 ```bash
 pnpm typecheck && pnpm lint && pnpm test   # unit tests
 pnpm test:e2e                              # builds the demo app, runs every stage against it
+node scripts/site-data.ts                  # re-record the demo run shown on the site (site/data/run.json)
 ```
 
 MIT License.

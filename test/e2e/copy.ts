@@ -1,7 +1,8 @@
 import { execSync, spawn, type ChildProcess } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DEMO } from "./env.ts";
+
+export const DEMO = join(import.meta.dirname, "..", "..", "fixtures", "demo-app");
 
 /** An isolated copy of demo-app (own build, DB and port) that a test may patch and rebuild. */
 export class DemoCopy {
