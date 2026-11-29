@@ -13,7 +13,7 @@ export interface GateResult {
 export function computeGate(state: State, approval: ApprovalStatus, phasesRequired: string[] = ["scan"]): GateResult {
   const reasons: string[] = [];
   const open = state.findings.filter((f) => f.status === "open");
-  if (open.length) reasons.push(`${open.length} open finding(s)`);
+  if (open.length) reasons.push(`${open.length} open finding${open.length === 1 ? "" : "s"}`);
   if (approval !== "ok" && approval !== "not_required") reasons.push(`approval: ${approval}`);
   for (const p of phasesRequired) if (!state.phases[p]) reasons.push(`phase not run: ${p}`);
   const passed = reasons.length === 0;

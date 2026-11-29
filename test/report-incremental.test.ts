@@ -13,7 +13,7 @@ describe("report", () => {
     const st = StateSchema.parse({ version: 1, findings: [], phases: { scan: "x" }, coverage: { routes: { visited: 12, total: 13 } } });
     applyFindings(st, "matrix", [{ id: "api_leak:client:GET:/x", type: "api_leak", source: "matrix", title: "client reads | x", detail: "", severity: "high" }]);
     const md = buildReport(st, computeGate(st, "ok"), "ok", "- fix it");
-    expect(md).toContain("**Verdict: FAILED** — 1 open finding(s)");
+    expect(md).toContain("**Verdict: FAILED** — 1 open finding");
     expect(md).toContain("| Routes visited | 12/13 (92%) |");
     expect(md).toContain("`api_leak:client:GET:/x` | client reads \\| x |");
     expect(md).toContain("## Summary (LLM, advisory — not part of the verdict)");

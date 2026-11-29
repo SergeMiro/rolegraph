@@ -1,6 +1,8 @@
 // Renders site/data/run.json (written by `node scripts/site-data.ts`) — every number here comes from a real run.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const $ = (id) => document.getElementById(id);
+// long ids and paths wrap after / : # instead of mid-word
+const brk = (s) => esc(s).replace(/(\/(?!:)|(?<!\/):|#)/g, "$1<wbr>");
 const json = (v) => JSON.stringify(v, null, 2);
 const dur = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)}m` : `${(ms / 1000).toFixed(1)}s`);
 
@@ -52,7 +54,7 @@ $("run-meta").textContent = `${dur(data.durationMs)} total · ${data.browser}`;
 $("terminal").innerHTML = data.transcript
   .map(
     (t, i) =>
-      `<button class="cmd" type="button" aria-expanded="false" aria-controls="out${i}"><span><span class="p">$</span> ${esc(t.cmd)}</span><span class="ms${t.ms > 60000 ? " slow" : ""}">${dur(t.ms)}</span></button><pre class="out" id="out${i}" hidden>${esc(json(t.out))}</pre>`,
+      `<button class="cmd" type="button" aria-expanded="false" aria-controls="out${i}"><span><span class="p">$</span> ${brk(t.cmd)}</span><span class="ms${t.ms > 60000 ? " slow" : ""}">${dur(t.ms)}</span></button><pre class="out" id="out${i}" hidden>${esc(json(t.out))}</pre>`,
   )
   .join("");
 $("terminal").addEventListener("click", (e) => {
@@ -85,6 +87,32 @@ function foldNav(src) {
   });
   return { src: kept.join("\n") + "\n", nav: [...new Set([...nav].map((k) => k.split("→")[0]))].sort() };
 }
+/** Parallel edges (same source, target and style) become one edge: "form X" once, then each [field=value] variant. */
+function mergeEdges(src) {
+  const edge = /^ {2}(s\d+) (-->|-\.->)\|"([^"]*)"\| (s\d+)$/;
+  const groups = new Map();
+  const out = [];
+  for (const l of src.split("\n")) {
+    const m = edge.exec(l);
+    if (!m) {
+      out.push(l);
+      continue;
+    }
+    const k = `${m[1]} ${m[2]} ${m[4]}`;
+    if (!groups.has(k)) out.push(k);
+    groups.set(k, [...(groups.get(k) ?? []), m[3]]);
+  }
+  return out
+    .map((l) => {
+      const labels = groups.get(l);
+      if (!labels) return l;
+      const [from, arrow, to] = l.split(" ");
+      const heads = [...new Set(labels.map((x) => x.replace(/ \[.*$/, "")))];
+      const tails = labels.map((x) => /\[.*$/.exec(x)?.[0]).filter(Boolean);
+      return `  ${from} ${arrow}|"${(heads.length === 1 ? [heads[0], ...tails] : labels).join("<br/>")}"| ${to}`;
+    })
+    .join("\n");
+}
 async function showRole(role) {
   currentRole = role;
   for (const t of $("role-tabs").children) t.setAttribute("aria-selected", String(t.dataset.role === role));
@@ -96,9 +124,17 @@ async function showRole(role) {
   $("graph").textContent = "Rendering…";
   try {
     mermaid ??= (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
-    mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict", flowchart: { htmlLabels: true, curve: "basis" }, maxEdges: 2000 });
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      themeVariables: { darkMode: true, background: "#0f1420", primaryColor: "#182131", primaryTextColor: "#e8edf5", primaryBorderColor: "#3d4d6d", lineColor: "#7d8aa3", edgeLabelBackground: "#0f1420", fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontSize: "14px" },
+      securityLevel: "strict",
+      flowchart: { htmlLabels: true, curve: "basis", nodeSpacing: 40, rankSpacing: 60 },
+      maxEdges: 2000,
+    });
     // a node shows its route and the concrete URL; say it once when they are equal
-    const src = (showNav ? g.mermaid : folded.src).replace(/\["([^"<]*)<br\/>\1"\]/g, '["$1"]');
+    // and break "form X [field=value]" edge labels explicitly: mermaid mis-measures labels it wraps itself, so they overlap
+    const src = mergeEdges(showNav ? g.mermaid : folded.src).replace(/\["([^"<]*)<br\/>\1"\]/g, '["$1"]').replace(/\|"([^"]*?) \[/g, '|"$1<br/>[');
     const { svg } = await mermaid.render(`g${++renderSeq}`, src);
     $("graph").innerHTML = svg;
     // keep labels readable: natural size up to 1100px, scroll on small screens instead of shrinking
@@ -163,7 +199,7 @@ function renderMatrix() {
     list
       .map(
         (r) =>
-          `<tr><th scope="row" title="${esc(`${r.kind === "page" ? "page" : r.method} ${r.path}`)}"><span class="m">${r.kind === "page" ? "page" : esc(r.method)}</span>${esc(r.path)}</th>${roles
+          `<tr><th scope="row" title="${esc(`${r.kind === "page" ? "page" : r.method} ${r.path}`)}"><span class="m">${r.kind === "page" ? "page" : esc(r.method)}</span>${brk(r.path)}</th>${roles
             .map((role) => {
               const c = r.cells[role];
               if (!c) return `<td class="c na">—</td>`;
@@ -189,7 +225,7 @@ $("owner-list").innerHTML = b.matrix
   .filter((c) => c.kind === "horizontal")
   .map((c) => {
     const leak = cellClass(c) === "leak";
-    return `<div class="own${leak ? " leak" : ""}"><code>${esc(c.method)} ${esc(c.url)}</code><div class="r"><span>second ${esc(c.role)} · expected ${esc(c.expected)}</span><b>${leak ? `LEAK ${c.actual}` : c.actual}</b></div></div>`;
+    return `<div class="own${leak ? " leak" : ""}"><code>${esc(c.method)} ${esc(c.url)}</code><div class="r"><span>second ${esc(c.role)} · expected ${esc(c.expected)}</span><b>${leak ? `LEAK ${c.actual}` : `✗ ${c.actual}`}</b></div></div>`;
   })
   .join("");
 
@@ -200,7 +236,7 @@ $("findings-list").innerHTML = b.next.findings
     const lines = (full.detail ?? "").split("\n").filter((l) => l.trim());
     const why = (lines[0] ?? "").replace(/^Error:\s*/, "");
     const more = lines.length > 1 ? `<details><summary>Details</summary><pre>${esc(full.detail)}</pre></details>` : "";
-    return `<article class="finding ${esc(full.severity)}"><div class="badges"><span class="badge">${esc(full.type)}</span><span class="badge ${esc(full.severity)}">${esc(full.severity)}</span>${full.role ? `<span class="badge">${esc(full.role)}</span>` : ""}</div><div class="t">${esc(full.title)}</div><div class="id">${esc(full.id)}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}${more}<div class="then">$ rolegraph verify --id ${esc(full.id)}</div></article>`;
+    return `<article class="finding ${esc(full.severity)}"><div class="badges"><span class="badge">${esc(full.type)}</span><span class="badge ${esc(full.severity)}">${esc(full.severity)}</span>${full.role ? `<span class="badge">${esc(full.role)}</span>` : ""}</div><div class="t">${esc(full.title.replace(/ \([0-9a-f]{6}\)/, ""))}</div><div class="id">${brk(full.id)}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}${more}<div class="then">$ rolegraph verify --id ${brk(full.id)}</div></article>`;
   })
   .join("");
 
@@ -209,12 +245,12 @@ const fixList = data.agent.filter((s) => s.step === "fix");
 $("agent-loop").innerHTML = `
   <div class="stage"><h3>1 · Fix <small>${fixList.length} changes</small></h3><ul>${fixList.map((s) => `<li>${esc(s.detail)}</li>`).join("")}</ul></div>
   <div class="stage verify"><h3>2 · Verify <small>${verified.filter((s) => /→ fixed$/.test(s.detail)).length}/${verified.length} closed</small></h3><ul>${verified
-    .map((s) => `<li class="${/→ fixed$/.test(s.detail) ? "" : "open"}">${esc(s.detail.replace(/ → \w+$/, ""))}</li>`)
+    .map((s) => `<li class="${/→ fixed$/.test(s.detail) ? "" : "open"}">${brk(s.detail.replace(/ → \w+$/, ""))}</li>`)
     .join("")}</ul></div>
   <div class="stage gate"><h3>3 · Gate</h3><p>A clean CI run: state.json deleted, everything rebuilt, the approval lock recomputed.</p><div class="big ${data.after.gate.passed ? "pass" : "fail"}">${data.after.gate.passed ? "PASSED" : "FAILED"}</div><p>exit ${data.after.gate.exitCode} · ${data.after.gate.open} open</p></div>`;
 const verdict = (id, g, label) => {
   $(id).className = `verdict ${g.passed ? "pass" : "fail"}`;
-  $(id).innerHTML = `<b>${g.passed ? "✓ GATE PASSED" : "✗ GATE FAILED"}</b><span>${esc(label)} · exit ${g.exitCode}${g.reasons.length ? ` · ${esc(g.reasons.join(" · "))}` : " · 0 open"}</span>`;
+  $(id).innerHTML = `<b>${g.passed ? "✓ GATE PASSED" : "✗ GATE FAILED"}</b><span>${esc(label)} · exit ${g.exitCode} · ${g.open} open${esc(g.reasons.filter((r) => !/open finding/.test(r)).map((r) => ` · ${r}`).join(""))}</span>`;
 };
 verdict("verdict-before", b.gate, "first run");
 verdict("verdict-after", data.after.gate, "after the fixes");
