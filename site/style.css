@@ -303,3 +303,5 @@ tbody tr:hover td.leak { background: rgba(255, 93, 93, 0.24); }
   th, td { padding: 6px 9px; }
   tbody th { white-space: normal; min-width: 130px; max-width: 44vw; overflow-wrap: anywhere; }
 }
+.lang { font: inherit; font-size: 0.85rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; cursor: pointer; }
+.lang:hover { border-color: var(--accent); }

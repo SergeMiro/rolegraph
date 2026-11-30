@@ -6,6 +6,22 @@ const brk = (s) => esc(s).replace(/(\/(?!:)|(?<!\/):|#)/g, "$1<wbr>");
 const json = (v) => JSON.stringify(v, null, 2);
 const dur = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)}m` : `${(ms / 1000).toFixed(1)}s`);
 
+import { PAGE, UI, pickLang } from "./i18n.js";
+
+const lang = pickLang();
+const t = UI[lang];
+document.documentElement.lang = lang;
+if (PAGE[lang]) {
+  document.title = PAGE[lang].title;
+  for (const el of document.querySelectorAll("[data-i18n]")) el.innerHTML = PAGE[lang][el.dataset.i18n] ?? el.innerHTML;
+}
+$("lang").value = lang;
+$("lang").addEventListener("change", (e) => {
+  const url = new URL(location.href);
+  url.searchParams.set("lang", e.target.value);
+  location.href = url.href;
+});
+
 const data = await (await fetch("data/run.json")).json();
 const b = data.before;
 const cov = b.status.coverage;
@@ -14,8 +30,8 @@ const tests = data.transcript.find((t) => t.cmd === "rolegraph test")?.out;
 for (const btn of document.querySelectorAll("[data-copy]")) {
   btn.addEventListener("click", async () => {
     await navigator.clipboard.writeText($(btn.dataset.copy).textContent);
-    btn.textContent = "Copied";
-    setTimeout(() => (btn.textContent = "Copy"), 1500);
+    btn.textContent = t.copied;
+    setTimeout(() => (btn.textContent = t.copy), 1500);
   });
 }
 
@@ -29,7 +45,7 @@ $("hero-term").innerHTML = [
   `<div class="bad">  ✗ gate failed · ${b.gate.open} open · exit ${b.gate.exitCode}</div>`,
   `<div class="k">  ${esc(byType)}</div>`,
   `<div class="gap"></div>`,
-  `<div><span class="p">$</span> npx rolegraph next <span class="k"># the agent fixes ${fixes} things</span></div>`,
+  `<div><span class="p">$</span> npx rolegraph next <span class="k">${esc(t.agentFixes(fixes))}</span></div>`,
   `<div><span class="p">$</span> npx rolegraph verify --id … <span class="k">×${verified.length}</span></div>`,
   `<div class="good">  ✓ ${verified.filter((s) => /→ fixed$/.test(s.detail)).length}/${verified.length} fixed</div>`,
   `<div class="gap"></div>`,
@@ -39,16 +55,16 @@ $("hero-term").innerHTML = [
 
 const stat = (value, label, cls = "") => `<div class="stat ${cls}"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
 $("stats").innerHTML = [
-  stat(`${cov.routes.visited}/${cov.routes.total}`, "routes visited"),
-  stat(`${cov.actions.covered}/${cov.actions.total}`, "UI actions tested"),
-  stat(`${cov.endpoints.checked}`, "role × endpoint checks"),
-  tests ? stat(tests.total, `generated tests, ${tests.failed} failing`) : "",
-  stat(b.gate.open, "findings in the first run", "bad"),
-  stat(data.after.gate.passed ? "passed" : "failed", "gate after the fixes", data.after.gate.passed ? "good" : "bad"),
+  stat(`${cov.routes.visited}/${cov.routes.total}`, t.routesVisited),
+  stat(`${cov.actions.covered}/${cov.actions.total}`, t.actionsTested),
+  stat(`${cov.endpoints.checked}`, t.checks),
+  tests ? stat(tests.total, t.tests(tests.failed)) : "",
+  stat(b.gate.open, t.firstFindings, "bad"),
+  stat(data.after.gate.passed ? t.passed : t.failed, t.gateAfter, data.after.gate.passed ? "good" : "bad"),
 ].join("");
 
 $("spec").textContent = data.spec;
-$("run-meta").textContent = `${dur(data.durationMs)} total · ${data.browser}`;
+$("run-meta").textContent = `${dur(data.durationMs)} ${t.total} · ${data.browser}`;
 
 // terminal
 $("terminal").innerHTML = data.transcript
@@ -149,7 +165,7 @@ function cardHtml(g, m, i) {
     (e) =>
       `<li class="go${e.fail ? " bad" : ""}"><i>→</i><div>${e.items.map((it) => `<div class="it">${it.form ? "<em>form</em>" : ""}${esc(it.name)}${it.variants.length > 1 ? ` <small>×${it.variants.length}</small>` : ""}</div>`).join("")}<span class="to">${esc(g.states[e.b].route)}</span></div></li>`,
   );
-  return `<div class="node${bad ? " bad" : ""}" data-n="${i}"><div class="route">${brk(s.route)}${s.transient ? ` <span class="tag">transient</span>` : ""}</div>${s.url !== s.route ? `<div class="url">${esc(s.url)}</div>` : ""}${acts.length || goes.length ? `<ul class="${acts.length ? "" : "only-go"}">${acts.join("")}${goes.join("")}</ul>` : ""}</div>`;
+  return `<div class="node${bad ? " bad" : ""}" data-n="${i}"><div class="route">${brk(s.route)}${s.transient ? ` <span class="tag">${t.transient}</span>` : ""}</div>${s.url !== s.route ? `<div class="url">${esc(s.url)}</div>` : ""}${acts.length || goes.length ? `<ul class="${acts.length ? "" : "only-go"}">${acts.join("")}${goes.join("")}</ul>` : ""}</div>`;
 }
 let roleView;
 function showRole(role) {
@@ -158,7 +174,7 @@ function showRole(role) {
   const m = roleModel(g);
   roleView = { g, m };
   const menu = m.menu.length
-    ? `<div class="menu"><span>Menu on most pages</span>${m.menu.map((e) => `<span class="chip" title="${esc(g.states[e.b].route)}">${esc(e.name)}</span>`).join("")}</div>`
+    ? `<div class="menu"><span>${t.menu}</span>${m.menu.map((e) => `<span class="chip" title="${esc(g.states[e.b].route)}">${esc(e.name)}</span>`).join("")}</div>`
     : "";
   const lanes = m.lanes
     .map(
@@ -168,7 +184,7 @@ function showRole(role) {
           .join("")}</div></div>`,
     )
     .join("");
-  const others = m.others.length ? `<p class="others-h">${m.lanes.length ? "Other pages" : "Pages"}</p><div class="others">${m.others.map((i) => cardHtml(g, m, i)).join("")}</div>` : "";
+  const others = m.others.length ? `<p class="others-h">${m.lanes.length ? t.otherPages : t.pages}</p><div class="others">${m.others.map((i) => cardHtml(g, m, i)).join("")}</div>` : "";
   $("graph").innerHTML = `${menu}<div class="lanes">${lanes}</div>${others}`;
   drawWires();
   $("states").innerHTML = g.states
@@ -301,7 +317,7 @@ function renderMatrix() {
     .filter((r) => filter === "all" || (filter === "api" && r.kind === "vertical") || (filter === "page" && r.kind === "page") || (filter === "leaks" && Object.values(r.cells).some((c) => cellClass(c) === "leak")))
     .sort((x, y) => (x.kind === y.kind ? x.path.localeCompare(y.path) || x.method.localeCompare(y.method) : x.kind === "vertical" ? -1 : 1));
   $("matrix-table").innerHTML =
-    `<thead><tr><th scope="col">${list.length} rows</th>${roles.map((r) => `<th scope="col">${esc(r)}</th>`).join("")}</tr></thead><tbody>` +
+    `<thead><tr><th scope="col">${t.rows(list.length)}</th>${roles.map((r) => `<th scope="col">${esc(r)}</th>`).join("")}</tr></thead><tbody>` +
     list
       .map(
         (r) =>
@@ -317,7 +333,7 @@ function renderMatrix() {
       .join("") +
     "</tbody>";
 }
-const filters = [["all", "All"], ["api", "API"], ["page", "Pages"], ["leaks", "Leaks only"]];
+const filters = ["all", "api", "page", "leaks"].map((k, i) => [k, t.filters[i]]);
 $("matrix-filters").innerHTML = filters.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join("");
 $("matrix-filters").addEventListener("click", (e) => {
   const t = e.target.closest("[data-f]");
@@ -331,7 +347,7 @@ $("owner-list").innerHTML = b.matrix
   .filter((c) => c.kind === "horizontal")
   .map((c) => {
     const leak = cellClass(c) === "leak";
-    return `<div class="own${leak ? " leak" : ""}"><code>${esc(c.method)} ${esc(c.url)}</code><div class="r"><span>second ${esc(c.role)} · expected ${esc(c.expected)}</span><b>${leak ? `LEAK ${c.actual}` : `✗ ${c.actual}`}</b></div></div>`;
+    return `<div class="own${leak ? " leak" : ""}"><code>${esc(c.method)} ${esc(c.url)}</code><div class="r"><span>${esc(t.owner(c.role, t[c.expected] ?? c.expected))}</span><b>${leak ? `LEAK ${c.actual}` : `✗ ${c.actual}`}</b></div></div>`;
   })
   .join("");
 
@@ -341,7 +357,7 @@ $("findings-list").innerHTML = b.next.findings
     const full = b.findings.find((x) => x.id === f.id) ?? f;
     const lines = (full.detail ?? "").split("\n").filter((l) => l.trim());
     const why = (lines[0] ?? "").replace(/^Error:\s*/, "");
-    const more = lines.length > 1 ? `<details><summary>Details</summary><pre>${esc(full.detail)}</pre></details>` : "";
+    const more = lines.length > 1 ? `<details><summary>${t.details}</summary><pre>${esc(full.detail)}</pre></details>` : "";
     return `<article class="finding ${esc(full.severity)}"><div class="badges"><span class="badge">${esc(full.type)}</span><span class="badge ${esc(full.severity)}">${esc(full.severity)}</span>${full.role ? `<span class="badge">${esc(full.role)}</span>` : ""}</div><div class="t">${esc(full.title.replace(/ \([0-9a-f]{6}\)/, ""))}</div><div class="id">${brk(full.id)}</div>${why ? `<div class="why">${esc(why)}</div>` : ""}${more}<div class="then">$ rolegraph verify --id ${brk(full.id)}</div></article>`;
   })
   .join("");
@@ -349,26 +365,26 @@ $("findings-list").innerHTML = b.next.findings
 // agent loop
 const fixList = data.agent.filter((s) => s.step === "fix");
 $("agent-loop").innerHTML = `
-  <div class="stage"><h3>1 · Fix <small>${fixList.length} changes</small></h3><ul>${fixList.map((s) => `<li>${esc(s.detail)}</li>`).join("")}</ul></div>
-  <div class="stage verify"><h3>2 · Verify <small>${verified.filter((s) => /→ fixed$/.test(s.detail)).length}/${verified.length} closed</small></h3><ul>${verified
+  <div class="stage"><h3>1 · ${t.fix} <small>${t.changes(fixList.length)}</small></h3><ul>${fixList.map((s) => `<li>${esc(t.fixText?.[s.detail] ?? s.detail)}</li>`).join("")}</ul></div>
+  <div class="stage verify"><h3>2 · ${t.verify} <small>${t.closed(verified.filter((s) => /→ fixed$/.test(s.detail)).length, verified.length)}</small></h3><ul>${verified
     .map((s) => `<li class="${/→ fixed$/.test(s.detail) ? "" : "open"}">${brk(s.detail.replace(/ → \w+$/, ""))}</li>`)
     .join("")}</ul></div>
-  <div class="stage gate"><h3>3 · Gate</h3><p>A clean CI run: state.json deleted, everything rebuilt, the approval lock recomputed.</p><div class="big ${data.after.gate.passed ? "pass" : "fail"}">${data.after.gate.passed ? "PASSED" : "FAILED"}</div><p>exit ${data.after.gate.exitCode} · ${data.after.gate.open} open</p></div>`;
+  <div class="stage gate"><h3>3 · ${t.gate}</h3><p>${t.gateText}</p><div class="big ${data.after.gate.passed ? "pass" : "fail"}">${data.after.gate.passed ? t.PASSED : t.FAILED}</div><p>exit ${data.after.gate.exitCode} · ${t.open(data.after.gate.open)}</p></div>`;
 const verdict = (id, g, label) => {
   $(id).className = `verdict ${g.passed ? "pass" : "fail"}`;
-  $(id).innerHTML = `<b>${g.passed ? "✓ GATE PASSED" : "✗ GATE FAILED"}</b><span>${esc(label)} · exit ${g.exitCode} · ${g.open} open${esc(g.reasons.filter((r) => !/open finding/.test(r)).map((r) => ` · ${r}`).join(""))}</span>`;
+  $(id).innerHTML = `<b>${g.passed ? t.gatePassed : t.gateFailed}</b><span>${esc(label)} · exit ${g.exitCode} · ${t.open(g.open)}${esc(g.reasons.filter((r) => !/open finding/.test(r)).map((r) => ` · ${r}`).join(""))}</span>`;
 };
-verdict("verdict-before", b.gate, "first run");
-verdict("verdict-after", data.after.gate, "after the fixes");
+verdict("verdict-before", b.gate, t.firstRun);
+verdict("verdict-after", data.after.gate, t.afterFixes);
 
 const [llm, approval] = data.llm.split("; ");
 const rec = [
-  ["Recorded", `${new Date(data.recordedAt).toISOString().slice(0, 16).replace("T", " ")} UTC`],
-  ["Commit", `<a href="https://github.com/SergeMiro/rolegraph/commit/${esc(data.commit)}"><code>${esc(data.commit)}</code></a> · v${esc(data.version)}`],
-  ["Run time", dur(data.durationMs)],
-  ["Browser", esc(data.browser)],
-  ["LLM", esc(llm)],
-  ...(approval ? [["Approval", esc(approval.replace(/^approval /, ""))]] : []),
+  [t.rec[0], `${new Date(data.recordedAt).toISOString().slice(0, 16).replace("T", " ")} UTC`],
+  [t.rec[1], `<a href="https://github.com/SergeMiro/rolegraph/commit/${esc(data.commit)}"><code>${esc(data.commit)}</code></a> · v${esc(data.version)}`],
+  [t.rec[2], dur(data.durationMs)],
+  [t.rec[3], esc(data.browser)],
+  [t.rec[4], esc(llm)],
+  ...(approval ? [[t.rec[5], esc(approval.replace(/^approval /, ""))]] : []),
 ];
 $("rec").innerHTML = rec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 

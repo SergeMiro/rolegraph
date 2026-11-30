@@ -22,13 +22,14 @@
     <div class="top-in">
       <a class="logo" href="#"><span class="mark" aria-hidden="true">◆</span> RoleGraph</a>
       <nav aria-label="Sections">
-        <a href="#how">How it works</a>
-        <a href="#run">Run</a>
-        <a href="#graphs">Graphs</a>
-        <a href="#matrix">Matrix</a>
-        <a href="#findings">Findings</a>
-        <a href="#loop">Agent loop</a>
+        <a data-i18n="nav.how" href="#how">How it works</a>
+        <a data-i18n="nav.run" href="#run">Run</a>
+        <a data-i18n="nav.graphs" href="#graphs">Graphs</a>
+        <a data-i18n="nav.matrix" href="#matrix">Matrix</a>
+        <a data-i18n="nav.findings" href="#findings">Findings</a>
+        <a data-i18n="nav.loop" href="#loop">Agent loop</a>
       </nav>
+      <select class="lang" id="lang" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ru">RU</option></select>
       <a class="gh" href="https://github.com/SergeMiro/rolegraph" aria-label="RoleGraph on GitHub">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
         <span>GitHub</span>
@@ -39,15 +40,15 @@
   <main>
     <section class="hero">
       <div class="hero-text">
-        <p class="eyebrow">For apps built by AI coding agents</p>
-        <h1>Did the agent build what the spec says&nbsp;— <em>and do permissions leak?</em></h1>
-        <p class="lead">RoleGraph crawls a Next.js app under every role, builds a map <b>role → states → actions</b>,
+        <p data-i18n="hero.eyebrow" class="eyebrow">For apps built by AI coding agents</p>
+        <h1 data-i18n="hero.h1">Did the agent build what the spec says&nbsp;— <em>and do permissions leak?</em></h1>
+        <p data-i18n="hero.lead" class="lead">RoleGraph crawls a Next.js app under every role, builds a map <b>role → states → actions</b>,
           checks every role against every endpoint, generates Playwright tests and returns a <b>deterministic verdict</b>.
           The LLM is optional, and the agent under test can't approve its own work.</p>
         <div class="cta">
           <div class="install"><code id="install">npm i -D github:SergeMiro/rolegraph @playwright/test</code>
-            <button class="copy" data-copy="install" type="button" aria-label="Copy install command">Copy</button></div>
-          <a class="button" href="#run">See a real run ↓</a>
+            <button data-i18n="hero.copy" class="copy" data-copy="install" type="button" aria-label="Copy install command">Copy</button></div>
+          <a data-i18n="hero.cta" class="button" href="#run">See a real run ↓</a>
         </div>
       </div>
       <div class="hero-card window" aria-label="Verdict before and after the agent's fixes">
@@ -59,79 +60,79 @@
     <div class="stats" id="stats"></div>
 
     <section id="how">
-      <p class="eyebrow">How it works</p>
-      <h2>Three sources of truth, one verdict</h2>
-      <p class="sub">The spec (what was meant), the code (what was built) and the running app (what works). Any disagreement between them is a finding.</p>
+      <p data-i18n="how.eyebrow" class="eyebrow">How it works</p>
+      <h2 data-i18n="how.h2">Three sources of truth, one verdict</h2>
+      <p data-i18n="how.sub" class="sub">The spec (what was meant), the code (what was built) and the running app (what works). Any disagreement between them is a finding.</p>
       <ol class="steps">
-        <li><b>scan</b><span>Routes, endpoints and the role guards in the code.</span></li>
-        <li><b>matrix</b><span>Every role, plus anonymous, against every endpoint and page. A second user against the first user's records.</span></li>
-        <li><b>explore</b><span>A crawler that clicks, fills and submits everything each role can reach.</span></li>
-        <li><b>generate · test</b><span>Deterministic Playwright tests, one per action, per form edge case and per denied cell.</span></li>
-        <li><b>spec</b><span>Claimed but missing, present but not allowed, built but not documented.</span></li>
-        <li><b>gate</b><span>Exit 0 only when nothing is open. Only code decides, never the LLM.</span></li>
+        <li><b>scan</b><span data-i18n="how.s1">Routes, endpoints and the role guards in the code.</span></li>
+        <li><b>matrix</b><span data-i18n="how.s2">Every role, plus anonymous, against every endpoint and page. A second user against the first user's records.</span></li>
+        <li><b>explore</b><span data-i18n="how.s3">A crawler that clicks, fills and submits everything each role can reach.</span></li>
+        <li><b>generate · test</b><span data-i18n="how.s4">Deterministic Playwright tests, one per action, per form edge case and per denied cell.</span></li>
+        <li><b>spec</b><span data-i18n="how.s5">Claimed but missing, present but not allowed, built but not documented.</span></li>
+        <li><b>gate</b><span data-i18n="how.s6">Exit 0 only when nothing is open. Only code decides, never the LLM.</span></li>
       </ol>
     </section>
 
     <section id="demo-app">
-      <p class="eyebrow">The demo app</p>
-      <h2>Four roles, six planted defects</h2>
-      <p class="sub">A small Next.js 16 app (client, technician, developer, admin) with these planted defects:</p>
+      <p data-i18n="demo.eyebrow" class="eyebrow">The demo app</p>
+      <h2 data-i18n="demo.h2">Four roles, six planted defects</h2>
+      <p data-i18n="demo.sub" class="sub">A small Next.js 16 app (client, technician, developer, admin) with these planted defects:</p>
       <ul class="defects">
-        <li><b>DELETE /api/users/:id</b> with no role check</li>
-        <li>A client can read <b>another client's order</b></li>
-        <li><b>/admin/reports</b> is in the spec but nobody built it</li>
-        <li>An <b>Export</b> button shown to technicians</li>
-        <li>A <b>500</b> when the order quantity is 0</li>
-        <li>An <b>INN</b> field with a checksum only an LLM can fill</li>
+        <li data-i18n="demo.d1"><b>DELETE /api/users/:id</b> with no role check</li>
+        <li data-i18n="demo.d2">A client can read <b>another client's order</b></li>
+        <li data-i18n="demo.d3"><b>/admin/reports</b> is in the spec but nobody built it</li>
+        <li data-i18n="demo.d4">An <b>Export</b> button shown to technicians</li>
+        <li data-i18n="demo.d5">A <b>500</b> when the order quantity is 0</li>
+        <li data-i18n="demo.d6">An <b>INN</b> field with a checksum only an LLM can fill</li>
       </ul>
-      <details><summary>Show the spec (SPEC.md)</summary><pre id="spec" class="spec"></pre></details>
+      <details><summary data-i18n="demo.spec">Show the spec (SPEC.md)</summary><pre id="spec" class="spec"></pre></details>
     </section>
 
     <section id="run">
-      <p class="eyebrow">Step 1</p>
-      <h2>The run</h2>
-      <p class="sub">Every command prints JSON only. Tap a line to see what it returned.</p>
+      <p data-i18n="run.eyebrow" class="eyebrow">Step 1</p>
+      <h2 data-i18n="run.h2">The run</h2>
+      <p data-i18n="run.sub" class="sub">Every command prints JSON only. Tap a line to see what it returned.</p>
       <div class="window">
-        <div class="bar"><i></i><i></i><i></i><span>recorded run · <span id="run-meta"></span></span></div>
+        <div class="bar"><i></i><i></i><i></i><span data-i18n="run.bar">recorded run · <span id="run-meta"></span></span></div>
         <div class="terminal" id="terminal"></div>
       </div>
     </section>
 
     <section id="graphs">
-      <p class="eyebrow">Step 2</p>
-      <h2>What each role can see and do</h2>
-      <p class="sub">One map per role. Cards are pages (a route and its actions), arrows are clicks and form submissions.
+      <p data-i18n="graphs.eyebrow" class="eyebrow">Step 2</p>
+      <h2 data-i18n="graphs.h2">What each role can see and do</h2>
+      <p data-i18n="graphs.sub" class="sub">One map per role. Cards are pages (a route and its actions), arrows are clicks and form submissions.
         Red dashed arrows failed (✗), ⊘ means the form could not be submitted; actions that stay on the page are listed inside the card.</p>
       <div class="tabs" id="role-tabs" role="tablist" aria-label="Role"></div>
       <div class="graph" id="graph" aria-label="Role map"></div>
-      <details><summary>States and actions of this role</summary><div id="states"></div></details>
+      <details><summary data-i18n="graphs.states">States and actions of this role</summary><div id="states"></div></details>
     </section>
 
     <section id="matrix">
-      <p class="eyebrow">Step 3</p>
-      <h2>Role × endpoint matrix</h2>
-      <p class="sub">Expected access comes from the guards in the code and the human-approved spec expectations. Actual is the HTTP status.</p>
+      <p data-i18n="matrix.eyebrow" class="eyebrow">Step 3</p>
+      <h2 data-i18n="matrix.h2">Role × endpoint matrix</h2>
+      <p data-i18n="matrix.sub" class="sub">Expected access comes from the guards in the code and the human-approved spec expectations. Actual is the HTTP status.</p>
       <div class="matrix-head">
         <div class="filters" id="matrix-filters" role="group" aria-label="Filter rows"></div>
-        <div class="legend"><span class="chip allow">✓ allowed</span><span class="chip deny">✗ denied</span><span class="chip leak">LEAK</span></div>
+        <div class="legend"><span data-i18n="matrix.allow" class="chip allow">✓ allowed</span><span data-i18n="matrix.deny" class="chip deny">✗ denied</span><span class="chip leak">LEAK</span></div>
       </div>
       <div class="table-wrap" tabindex="0" aria-label="Matrix, scrollable"><table class="matrix" id="matrix-table"></table></div>
-      <h3>Owner checks</h3>
-      <p class="sub">A second user with the same role tries to open user A's records.</p>
+      <h3 data-i18n="matrix.owner">Owner checks</h3>
+      <p data-i18n="matrix.ownerSub" class="sub">A second user with the same role tries to open user A's records.</p>
       <div class="owner" id="owner-list"></div>
     </section>
 
     <section id="findings">
-      <p class="eyebrow">Step 4</p>
-      <h2>Findings</h2>
-      <p class="sub">Ids are derived from content, so a defect keeps the same id between runs. Each finding says how to re-check it.</p>
+      <p data-i18n="findings.eyebrow" class="eyebrow">Step 4</p>
+      <h2 data-i18n="findings.h2">Findings</h2>
+      <p data-i18n="findings.sub" class="sub">Ids are derived from content, so a defect keeps the same id between runs. Each finding says how to re-check it.</p>
       <div class="findings" id="findings-list"></div>
     </section>
 
     <section id="loop">
-      <p class="eyebrow">Step 5</p>
-      <h2>The agent loop</h2>
-      <p class="sub">The agent only follows <code>rolegraph next</code>. A finding closes only when its own check passes again.</p>
+      <p data-i18n="loop.eyebrow" class="eyebrow">Step 5</p>
+      <h2 data-i18n="loop.h2">The agent loop</h2>
+      <p data-i18n="loop.sub" class="sub">The agent only follows <code>rolegraph next</code>. A finding closes only when its own check passes again.</p>
       <div class="loop" id="agent-loop"></div>
       <div class="compare">
         <div class="verdict" id="verdict-before"></div>
@@ -141,8 +142,8 @@
     </section>
 
     <section id="use">
-      <p class="eyebrow">Use it</p>
-      <h2>In your project</h2>
+      <p data-i18n="use.eyebrow" class="eyebrow">Use it</p>
+      <h2 data-i18n="use.h2">In your project</h2>
       <div class="cards">
         <div class="card">
           <h3>CLI</h3>
@@ -150,20 +151,20 @@
 npx rolegraph doctor
 npx rolegraph ci
 npx rolegraph next</code></pre>
-          <p>Config, AGENTS.md, CODEOWNERS and a Stop hook; a health check; everything from scratch plus the gate; what to fix first.</p>
+          <p data-i18n="use.cli">Config, AGENTS.md, CODEOWNERS and a Stop hook; a health check; everything from scratch plus the gate; what to fix first.</p>
         </div>
         <div class="card">
-          <h3>Agents</h3>
-          <p>Claude Code and Codex get every command as an MCP tool (<code>rolegraph-mcp</code>) except <code>approve</code>.
+          <h3 data-i18n="use.agents">Agents</h3>
+          <p data-i18n="use.agentsText">Claude Code and Codex get every command as an MCP tool (<code>rolegraph-mcp</code>) except <code>approve</code>.
             A Stop hook blocks the agent from finishing while the gate fails.</p>
         </div>
         <div class="card">
           <h3>CI</h3>
-          <p>CI deletes <code>state.json</code> and rebuilds everything, then recomputes the approval lock from the spec.
+          <p data-i18n="use.ci">CI deletes <code>state.json</code> and rebuilds everything, then recomputes the approval lock from the spec.
             CODEOWNERS protects <code>rolegraph/</code>.</p>
         </div>
       </div>
-      <p class="limits">Scope: Next.js App Router + TypeScript. RoleGraph checks that nothing the spec claims is missing and that
+      <p data-i18n="use.limits" class="limits">Scope: Next.js App Router + TypeScript. RoleGraph checks that nothing the spec claims is missing and that
         permissions don't leak. It doesn't prove production readiness, races, load, or business logic the spec doesn't
         describe. <a href="https://github.com/SergeMiro/rolegraph#limitations">Limitations</a></p>
     </section>
@@ -173,35 +174,35 @@ npx rolegraph next</code></pre>
     <div class="foot-in">
       <div class="foot-brand">
         <a class="logo" href="#"><span class="mark" aria-hidden="true">◆</span> RoleGraph</a>
-        <p>A deterministic verdict for Next.js apps built by AI coding agents: what the spec claims, what the code has and what the running app does.</p>
+        <p data-i18n="foot.desc">A deterministic verdict for Next.js apps built by AI coding agents: what the spec claims, what the code has and what the running app does.</p>
         <a class="gh" href="https://github.com/SergeMiro/rolegraph">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
-          <span>Star on GitHub</span>
+          <span data-i18n="foot.star">Star on GitHub</span>
         </a>
       </div>
       <nav class="foot-col" aria-label="Project">
-        <h4>Project</h4>
+        <h4 data-i18n="foot.project">Project</h4>
         <a href="https://github.com/SergeMiro/rolegraph#readme">README</a>
-        <a href="https://github.com/SergeMiro/rolegraph#limitations">Limitations</a>
-        <a href="https://github.com/SergeMiro/rolegraph/issues">Issues</a>
-        <a href="https://github.com/SergeMiro/rolegraph/blob/main/LICENSE">MIT License</a>
+        <a data-i18n="foot.limitations" href="https://github.com/SergeMiro/rolegraph#limitations">Limitations</a>
+        <a data-i18n="foot.issues" href="https://github.com/SergeMiro/rolegraph/issues">Issues</a>
+        <a data-i18n="foot.license" href="https://github.com/SergeMiro/rolegraph/blob/main/LICENSE">MIT License</a>
       </nav>
       <nav class="foot-col" aria-label="On this page">
-        <h4>On this page</h4>
-        <a href="#run">The run</a>
-        <a href="#graphs">Role maps</a>
-        <a href="#matrix">Matrix</a>
-        <a href="#findings">Findings</a>
-        <a href="#loop">Agent loop</a>
+        <h4 data-i18n="foot.onPage">On this page</h4>
+        <a data-i18n="foot.run" href="#run">The run</a>
+        <a data-i18n="foot.maps" href="#graphs">Role maps</a>
+        <a data-i18n="foot.matrix" href="#matrix">Matrix</a>
+        <a data-i18n="foot.findings" href="#findings">Findings</a>
+        <a data-i18n="foot.loop" href="#loop">Agent loop</a>
       </nav>
       <div class="foot-col foot-rec">
-        <h4>This recording</h4>
+        <h4 data-i18n="foot.rec">This recording</h4>
         <dl id="rec"></dl>
       </div>
     </div>
     <div class="foot-bottom">
-      <span>© 2026 RoleGraph · MIT License</span>
-      <span>Regenerate the demo: <code>node scripts/site-data.ts</code></span>
+      <span data-i18n="foot.copy">© 2026 RoleGraph · MIT License</span>
+      <span data-i18n="foot.regen">Regenerate the demo: <code>node scripts/site-data.ts</code></span>
     </div>
   </footer>
   <script type="module" src="app.js"></script>
