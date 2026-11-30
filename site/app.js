@@ -65,87 +65,112 @@ $("terminal").addEventListener("click", (e) => {
   btn.setAttribute("aria-expanded", String(!out.hidden));
 });
 
-// role graphs
-let mermaid;
-let renderSeq = 0;
-let showNav = false;
-let currentRole;
-/** Links that most states share (the site menu) are folded into one line, so the real flows stay readable. */
-function foldNav(src) {
-  const lines = src.trimEnd().split("\n");
-  const edge = /^ {2}(s\d+) (-->|-\.->)\|"([^"]*)"\| (s\d+)$/;
-  const states = lines.filter((l) => /^ {2}s\d+\[/.test(l)).length;
+// role maps: cards for pages, arrows for transitions, drawn without a graph library
+const EDGE = /^ {2}s(\d+) (-->|-\.->)\|"([^"]*)"\| s(\d+)$/;
+function parseEdges(g) {
+  const edges = [];
+  for (const l of g.mermaid.split("\n")) {
+    const m = EDGE.exec(l);
+    if (!m) continue;
+    const p = /^(form )?(.*?)(?: (\[.*\]))?(?: ([✗⊘]))?$/.exec(m[3]);
+    edges.push({ a: +m[1], b: +m[4], fail: m[2] === "-.->", form: !!p[1], name: p[2], variant: p[3] ?? "", mark: p[4] ?? "" });
+  }
+  return edges;
+}
+/** Links most pages share (the site menu) become one strip; parallel transitions merge into one arrow. */
+function roleModel(g) {
+  const n = g.states.length;
+  const edges = parseEdges(g);
   const count = new Map();
-  for (const l of lines) {
-    const m = edge.exec(l);
-    if (m && m[2] === "-->") count.set(`${m[3]}→${m[4]}`, (count.get(`${m[3]}→${m[4]}`) ?? 0) + 1);
-  }
-  const nav = new Set([...count].filter(([, n]) => states >= 4 && n >= Math.max(3, states / 2)).map(([k]) => k));
-  const kept = lines.filter((l) => {
-    const m = edge.exec(l);
-    return !m || m[2] !== "-->" || !nav.has(`${m[3]}→${m[4]}`);
-  });
-  return { src: kept.join("\n") + "\n", nav: [...new Set([...nav].map((k) => k.split("→")[0]))].sort() };
-}
-/** Parallel edges (same source, target and style) become one edge: "form X" once, then each [field=value] variant. */
-function mergeEdges(src) {
-  const edge = /^ {2}(s\d+) (-->|-\.->)\|"([^"]*)"\| (s\d+)$/;
+  for (const e of edges) if (e.a !== e.b && !e.form) count.set(`${e.name}→${e.b}`, (count.get(`${e.name}→${e.b}`) ?? 0) + 1);
+  const isMenu = (e) => n >= 4 && e.a !== e.b && !e.form && !e.fail && count.get(`${e.name}→${e.b}`) >= Math.max(3, n / 2);
+  const menu = [...new Map(edges.filter(isMenu).map((e) => [`${e.name}→${e.b}`, e])).values()].sort((x, y) => x.name.localeCompare(y.name));
   const groups = new Map();
-  const out = [];
-  for (const l of src.split("\n")) {
-    const m = edge.exec(l);
-    if (!m) {
-      out.push(l);
-      continue;
-    }
-    const k = `${m[1]} ${m[2]} ${m[4]}`;
-    if (!groups.has(k)) out.push(k);
-    groups.set(k, [...(groups.get(k) ?? []), m[3]]);
+  for (const e of edges.filter((x) => !isMenu(x))) {
+    const k = `${e.a}|${e.b}|${e.fail}`;
+    const gr = groups.get(k) ?? { a: e.a, b: e.b, fail: e.fail, items: [] };
+    let it = gr.items.find((x) => x.name === e.name && x.form === e.form && x.mark === e.mark);
+    if (!it) gr.items.push((it = { name: e.name, form: e.form, mark: e.mark, variants: [] }));
+    if (e.variant) it.variants.push(e.variant);
+    groups.set(k, gr);
   }
-  return out
-    .map((l) => {
-      const labels = groups.get(l);
-      if (!labels) return l;
-      const [from, arrow, to] = l.split(" ");
-      const heads = [...new Set(labels.map((x) => x.replace(/ \[.*$/, "")))];
-      const tails = labels.map((x) => /\[.*$/.exec(x)?.[0]).filter(Boolean);
-      return `  ${from} ${arrow}|"${(heads.length === 1 ? [heads[0], ...tails] : labels).join("<br/>")}"| ${to}`;
-    })
-    .join("\n");
+  const all = [...groups.values()];
+  const links = all.filter((e) => e.a !== e.b);
+  // lanes: connected groups of pages, ranked by distance from their entry pages
+  const touched = [...new Set(links.flatMap((e) => [e.a, e.b]))].sort((x, y) => x - y);
+  const rank = new Map();
+  const lanes = [];
+  for (const start of touched) {
+    if (rank.has(start)) continue;
+    const comp = new Set([start]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const e of links) {
+        if (comp.has(e.a) === comp.has(e.b)) continue;
+        comp.add(e.a).add(e.b);
+        grew = true;
+      }
+    }
+    const inner = links.filter((e) => comp.has(e.a));
+    const order = [...comp].sort((x, y) => x - y);
+    // longest path over forward edges, so a page sits right of every page that leads to it; back edges (cycles) are ignored
+    const back = new Set();
+    const state = new Map();
+    const dfs = (v) => {
+      state.set(v, 1);
+      for (const e of inner) {
+        if (e.a !== v) continue;
+        if (state.get(e.b) === 1) back.add(e);
+        else if (!state.has(e.b)) dfs(e.b);
+      }
+      state.set(v, 2);
+    };
+    for (const v of [...order.filter((v) => !inner.some((e) => e.b === v)), ...order]) if (!state.has(v)) dfs(v);
+    for (const v of order) rank.set(v, 0);
+    for (let k = 0; k < order.length; k++) for (const e of inner) if (!back.has(e)) rank.set(e.b, Math.max(rank.get(e.b), rank.get(e.a) + 1));
+    const cols = [];
+    for (const v of order) (cols[rank.get(v)] ??= []).push(v);
+    lanes.push({ cols: cols.filter(Boolean), links: inner });
+  }
+  const others = g.states.map((_, i) => i).filter((i) => !rank.has(i));
+  return { menu, self: all.filter((e) => e.a === e.b), links, lanes, others, rank };
 }
-async function showRole(role) {
-  currentRole = role;
+const itemHtml = (it) =>
+  `<div class="it">${it.form ? `<em>form</em>` : ""}${esc(it.name)}${it.mark ? ` <b>${it.mark}</b>` : ""}</div>${it.variants.length ? `<div class="vars">${it.variants.map((v) => `<code>${esc(v)}</code>`).join("")}</div>` : ""}`;
+function cardHtml(g, m, i) {
+  const s = g.states[i];
+  const self = m.self.filter((e) => e.a === i);
+  const out = m.links.filter((e) => e.a === i);
+  const bad = self.some((e) => e.fail) || out.some((e) => e.fail);
+  const acts = self
+    .flatMap((e) => e.items.map((it) => ({ ...it, fail: e.fail })))
+    .map((it) => `<li class="${it.fail ? "bad" : it.mark === "⊘" ? "blk" : ""}"><i>${it.fail ? "✗" : it.mark === "⊘" ? "⊘" : "↻"}</i><div>${itemHtml({ ...it, mark: "" })}</div></li>`);
+  const goes = out.map(
+    (e) =>
+      `<li class="go${e.fail ? " bad" : ""}"><i>→</i><div>${e.items.map((it) => `<div class="it">${it.form ? "<em>form</em>" : ""}${esc(it.name)}${it.variants.length > 1 ? ` <small>×${it.variants.length}</small>` : ""}</div>`).join("")}<span class="to">${esc(g.states[e.b].route)}</span></div></li>`,
+  );
+  return `<div class="node${bad ? " bad" : ""}" data-n="${i}"><div class="route">${brk(s.route)}${s.transient ? ` <span class="tag">transient</span>` : ""}</div>${s.url !== s.route ? `<div class="url">${esc(s.url)}</div>` : ""}${acts.length || goes.length ? `<ul class="${acts.length ? "" : "only-go"}">${acts.join("")}${goes.join("")}</ul>` : ""}</div>`;
+}
+let roleView;
+function showRole(role) {
   for (const t of $("role-tabs").children) t.setAttribute("aria-selected", String(t.dataset.role === role));
   const g = data.graphs.find((x) => x.role === role);
-  const folded = foldNav(g.mermaid);
-  $("nav-note").innerHTML = folded.nav.length
-    ? `Menu links on most pages (${esc(folded.nav.join(", "))}) are ${showNav ? "shown" : "folded"}.<button type="button" id="nav-toggle">${showNav ? "Fold" : "Show"} them</button>`
+  const m = roleModel(g);
+  roleView = { g, m };
+  const menu = m.menu.length
+    ? `<div class="menu"><span>Menu on most pages</span>${m.menu.map((e) => `<span class="chip" title="${esc(g.states[e.b].route)}">${esc(e.name)}</span>`).join("")}</div>`
     : "";
-  $("graph").textContent = "Rendering…";
-  try {
-    mermaid ??= (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: "base",
-      themeVariables: { darkMode: true, background: "#0f1420", primaryColor: "#182131", primaryTextColor: "#e8edf5", primaryBorderColor: "#3d4d6d", lineColor: "#7d8aa3", edgeLabelBackground: "#0f1420", fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontSize: "14px" },
-      securityLevel: "strict",
-      flowchart: { htmlLabels: true, curve: "basis", nodeSpacing: 40, rankSpacing: 60 },
-      maxEdges: 2000,
-    });
-    // a node shows its route and the concrete URL; say it once when they are equal
-    // and break "form X [field=value]" edge labels explicitly: mermaid mis-measures labels it wraps itself, so they overlap
-    const src = mergeEdges(showNav ? g.mermaid : folded.src).replace(/\["([^"<]*)<br\/>\1"\]/g, '["$1"]').replace(/\|"([^"]*?) \[/g, '|"$1<br/>[');
-    const { svg } = await mermaid.render(`g${++renderSeq}`, src);
-    $("graph").innerHTML = svg;
-    // keep labels readable: natural size up to 1100px, scroll on small screens instead of shrinking
-    const el = $("graph").querySelector("svg");
-    const natural = el.viewBox.baseVal?.width || 800;
-    el.style.maxWidth = "none";
-    el.style.width = `${Math.min(natural, 1100)}px`;
-  } catch (err) {
-    $("graph").innerHTML = `<pre>${esc(g.mermaid)}</pre>`;
-    console.error(err);
-  }
+  const lanes = m.lanes
+    .map(
+      (l, li) =>
+        `<div class="lane" data-lane="${li}"><svg class="wires" aria-hidden="true"></svg>${l.cols.map((c) => `<div class="col">${c.map((i) => cardHtml(g, m, i)).join("")}</div>`).join("")}<div class="elabels">${l.links
+          .map((e, ei) => `<div class="elabel${e.fail ? " bad" : ""}" data-e="${ei}">${e.items.map(itemHtml).join("")}</div>`)
+          .join("")}</div></div>`,
+    )
+    .join("");
+  const others = m.others.length ? `<p class="others-h">${m.lanes.length ? "Other pages" : "Pages"}</p><div class="others">${m.others.map((i) => cardHtml(g, m, i)).join("")}</div>` : "";
+  $("graph").innerHTML = `${menu}<div class="lanes">${lanes}</div>${others}`;
+  drawWires();
   $("states").innerHTML = g.states
     .map(
       (s) =>
@@ -158,17 +183,98 @@ async function showRole(role) {
     )
     .join("");
 }
+/** Positions arrows and their labels from the laid-out cards; on narrow screens the cards list their transitions instead. */
+function drawWires() {
+  if (!roleView) return;
+  const { m } = roleView;
+  const root = $("graph");
+  // stack the cards when the map would not fit: arrows across a scrolled-off card help nobody
+  if (root.clientWidth < 720 || !layoutWires(root, m)) {
+    root.classList.add("stack");
+    for (const lane of root.querySelectorAll(".lane")) lane.querySelector(".wires").innerHTML = "";
+  }
+}
+function layoutWires(root, m) {
+  root.classList.remove("stack");
+  for (const lane of root.querySelectorAll(".lane")) {
+    const l = m.lanes[+lane.dataset.lane];
+    const svg = lane.querySelector(".wires");
+    svg.innerHTML = "";
+    const labels = [...lane.querySelectorAll(".elabel")];
+    const span = (e) => m.rank.get(e.b) - m.rank.get(e.a);
+    // each gap between columns is as wide as its widest label
+    [...lane.querySelectorAll(".col")].forEach((col, k) => {
+      const near = labels.filter((_, i) => span(l.links[i]) === 1 && m.rank.get(l.links[i].a) === k - 1).map((x) => x.offsetWidth);
+      col.style.marginLeft = k ? `${Math.max(90, ...near) + 44}px` : "";
+    });
+    if (lane.scrollWidth > lane.parentElement.clientWidth + 1) return false;
+    const up = l.links.filter((e) => span(e) > 1);
+    const down = l.links.filter((e) => span(e) < 1);
+    const lift = (list, k) => 0.75 * (44 + 30 * k) + Math.max(0, ...labels.filter((_, i) => list.includes(l.links[i])).map((x) => x.offsetHeight)) / 2 + 12;
+    lane.style.paddingTop = up.length ? `${lift(up, up.length - 1)}px` : "";
+    lane.style.paddingBottom = down.length ? `${lift(down, down.length - 1)}px` : "";
+    const L = lane.getBoundingClientRect();
+    const box = (i) => {
+      const r = lane.querySelector(`.node[data-n="${i}"]`).getBoundingClientRect();
+      return { l: r.left - L.left, r: r.right - L.left, t: r.top - L.top, b: r.bottom - L.top, cx: (r.left + r.right) / 2 - L.left, cy: (r.top + r.bottom) / 2 - L.top };
+    };
+    svg.setAttribute("width", lane.scrollWidth);
+    svg.setAttribute("height", lane.scrollHeight);
+    let paths = `<defs><marker id="ar${lane.dataset.lane}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+    l.links.forEach((e, i) => {
+      const a = box(e.a);
+      const b = box(e.b);
+      const s = span(e);
+      let d;
+      let x;
+      let y;
+      if (s === 1) {
+        const dx = (b.l - a.r) / 2;
+        d = `M${a.r} ${a.cy} C${a.r + dx} ${a.cy} ${b.l - dx} ${b.cy} ${b.l - 2} ${b.cy}`;
+        [x, y] = [(a.r + b.l) / 2, (a.cy + b.cy) / 2];
+      } else {
+        const top = s > 1;
+        const k = (top ? up : down).indexOf(e);
+        const y1 = top ? a.t : a.b;
+        const y2 = top ? b.t - 2 : b.b + 2;
+        const yp = top ? Math.min(y1, y2) - 44 - 30 * k : Math.max(y1, y2) + 44 + 30 * k;
+        const x1 = a.cx;
+        const x2 = b.cx + (a.cx === b.cx ? 24 : 0);
+        d = `M${x1} ${y1} C${x1} ${yp} ${x2} ${yp} ${x2} ${y2}`;
+        [x, y] = [(x1 + x2) / 2 + (a.cx === b.cx ? 60 : 0), 0.125 * (y1 + y2) + 0.75 * yp];
+      }
+      paths += `<path class="wire${e.fail ? " bad" : ""}" data-e="${i}" d="${d}" marker-end="url(#ar${lane.dataset.lane})"/>`;
+      labels[i].style.left = `${x - labels[i].offsetWidth / 2}px`;
+      labels[i].style.top = `${y - labels[i].offsetHeight / 2}px`;
+    });
+    svg.innerHTML = paths;
+  }
+  return true;
+}
+new ResizeObserver(() => drawWires()).observe($("graph"));
+// hovering a card highlights its arrows and neighbours
+$("graph").addEventListener("mouseover", (e) => {
+  const node = e.target.closest(".lane .node");
+  const lane = node?.closest(".lane");
+  for (const x of $("graph").querySelectorAll(".on")) x.classList.remove("on");
+  for (const x of $("graph").querySelectorAll(".lane.focus")) x.classList.remove("focus");
+  if (!node || !roleView) return;
+  const n = +node.dataset.n;
+  const links = roleView.m.lanes[+lane.dataset.lane].links;
+  lane.classList.add("focus");
+  node.classList.add("on");
+  links.forEach((l, i) => {
+    if (l.a !== n && l.b !== n) return;
+    for (const x of lane.querySelectorAll(`[data-e="${i}"]`)) x.classList.add("on");
+    lane.querySelector(`.node[data-n="${l.a === n ? l.b : l.a}"]`).classList.add("on");
+  });
+});
 $("role-tabs").innerHTML = data.graphs
   .map((g) => `<button type="button" role="tab" data-role="${esc(g.role)}">${esc(g.role)}<span class="n">${g.states.length}</span></button>`)
   .join("");
 $("role-tabs").addEventListener("click", (e) => {
   const t = e.target.closest("[data-role]");
   if (t) showRole(t.dataset.role);
-});
-$("nav-note").addEventListener("click", (e) => {
-  if (e.target.id !== "nav-toggle") return;
-  showNav = !showNav;
-  showRole(currentRole);
 });
 
 // matrix
@@ -255,7 +361,15 @@ const verdict = (id, g, label) => {
 verdict("verdict-before", b.gate, "first run");
 verdict("verdict-after", data.after.gate, "after the fixes");
 
-$("footer").innerHTML = `Recorded ${esc(new Date(data.recordedAt).toUTCString())} from commit <code>${esc(data.commit)}</code> (v${esc(data.version)}) in ${dur(data.durationMs)} ·
-  browser: ${esc(data.browser)} · LLM: ${esc(data.llm)}.<br>Regenerate with <code>node scripts/site-data.ts</code> · MIT License · <a href="https://github.com/SergeMiro/rolegraph">github.com/SergeMiro/rolegraph</a>`;
+const [llm, approval] = data.llm.split("; ");
+const rec = [
+  ["Recorded", `${new Date(data.recordedAt).toISOString().slice(0, 16).replace("T", " ")} UTC`],
+  ["Commit", `<a href="https://github.com/SergeMiro/rolegraph/commit/${esc(data.commit)}"><code>${esc(data.commit)}</code></a> · v${esc(data.version)}`],
+  ["Run time", dur(data.durationMs)],
+  ["Browser", esc(data.browser)],
+  ["LLM", esc(llm)],
+  ...(approval ? [["Approval", esc(approval.replace(/^approval /, ""))]] : []),
+];
+$("rec").innerHTML = rec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
-await showRole(data.graphs.find((g) => g.role === "client")?.role ?? data.graphs[0].role);
+showRole(data.graphs.find((g) => g.role === "client")?.role ?? data.graphs[0].role);
