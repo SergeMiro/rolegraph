@@ -11,7 +11,7 @@
     "type": "git",
     "url": "git+https://github.com/SergeMiro/rolegraph.git"
   },
-  "homepage": "https://github.com/SergeMiro/rolegraph#readme",
+  "homepage": "https://sergemiro.github.io/rolegraph/",
   "keywords": [
     "nextjs",
     "playwright",
@@ -22,6 +22,9 @@
     "mcp",
     "e2e"
   ],
+  "bugs": {
+    "url": "https://github.com/SergeMiro/rolegraph/issues"
+  },
   "bin": {
     "rolegraph": "dist/cli.js",
     "rolegraph-mcp": "dist/mcp.js"

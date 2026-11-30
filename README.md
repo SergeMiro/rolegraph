@@ -54,10 +54,10 @@ field that only an LLM (or a fixture) can fill.
 
 ## Using it in your project
 
-Not published to npm yet. Install from GitHub; the package builds itself on install:
+Install from npm ([rolegraph](https://www.npmjs.com/package/rolegraph)):
 
 ```bash
-npm i -D github:SergeMiro/rolegraph @playwright/test
+npm i -D rolegraph @playwright/test
 npx rolegraph init        # rolegraph/config.ts, AGENTS.md, .github/CODEOWNERS, Stop hook, .gitignore lines
 npx rolegraph doctor
 npx rolegraph ci          # everything from scratch, then the gate
