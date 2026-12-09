@@ -26,9 +26,15 @@ jobs:
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
       - run: pnpm typecheck && pnpm lint && pnpm test
       # A version published by hand (npm publish from a maintainer's machine) is not published twice.
-      - run: |
-          if npm view "rolegraph@${GITHUB_REF_NAME#v}" version > /dev/null 2>&1; then
-            echo "rolegraph@${GITHUB_REF_NAME#v} is already on npm"
+      # The registry is asked directly, without auth: `npm view` fails when NODE_AUTH_TOKEN is empty.
+      - name: Publish to npm
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          if curl -sf "https://registry.npmjs.org/rolegraph/$v" > /dev/null; then
+            echo "rolegraph@$v is already on npm"
+          elif [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::rolegraph@$v is not on npm and the NPM_TOKEN secret is not set"
+            exit 1
           else
             npm publish --provenance --access public
           fi
@@ -36,6 +42,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: GitHub release with the changelog section
         run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 && { echo "release $GITHUB_REF_NAME exists"; exit 0; }
           v="${GITHUB_REF_NAME#v}"
           awk -v v="$v" '$0 ~ "^## " {p = index($0, "## " v) == 1; next} p' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
