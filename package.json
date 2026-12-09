@@ -1,0 +1,73 @@
+{
+  "name": "rolegraph",
+  "version": "0.2.0",
+  "description": "Verify that an AI-built Next.js app really has the features its spec claims and that role permissions don't leak.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SergeMiro/rolegraph.git"
+  },
+  "homepage": "https://sergemiro.github.io/rolegraph/",
+  "keywords": [
+    "nextjs",
+    "playwright",
+    "testing",
+    "permissions",
+    "rbac",
+    "ai-agents",
+    "mcp",
+    "e2e"
+  ],
+  "bugs": {
+    "url": "https://github.com/SergeMiro/rolegraph/issues"
+  },
+  "bin": {
+    "rolegraph": "dist/cli.js",
+    "rolegraph-mcp": "dist/mcp.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "vitest run -c vitest.e2e.config.ts",
+    "demo:reset": "pnpm --dir fixtures/demo-app db:reset",
+    "demo:start": "pnpm --dir fixtures/demo-app start",
+    "demo:dev": "pnpm --dir fixtures/demo-app dev",
+    "prepare": "tsup"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright": "~1.65.1",
+    "ts-morph": "^28.0.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "tsup": "^9.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@11.8.0"
+}

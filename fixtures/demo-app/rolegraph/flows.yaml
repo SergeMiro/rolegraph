@@ -1,0 +1,28 @@
+# Lifecycle of a repair request across roles. Approved together with expectations.yaml.
+- entity: repair request
+  states: [new, in_progress, closed]
+  observe:
+    route: /requests/:id
+    status: { by: testid, value: request-status }
+  transitions:
+    - name: open
+      role: client
+      route: /requests/new
+      action: "form:Submit request"
+      from: null
+      to: new
+      endpoint: POST /api/requests
+    - name: take
+      role: technician
+      route: /requests/:id
+      action: "button:Take in work"
+      from: new
+      to: in_progress
+      endpoint: POST /api/requests/:id/take
+    - name: close
+      role: admin
+      route: /requests/:id
+      action: "button:Close request"
+      from: in_progress
+      to: closed
+      endpoint: POST /api/requests/:id/close

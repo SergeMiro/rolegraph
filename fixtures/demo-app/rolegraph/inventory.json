@@ -1,0 +1,228 @@
+{
+  "endpoints": [
+    {
+      "file": "app/api/auth/login/route.ts",
+      "guard": "public",
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "file": "app/api/auth/logout/route.ts",
+      "guard": "public",
+      "method": "POST",
+      "path": "/api/auth/logout"
+    },
+    {
+      "file": "app/api/billing/route.ts",
+      "guard": [
+        "client"
+      ],
+      "method": "GET",
+      "path": "/api/billing"
+    },
+    {
+      "file": "app/api/billing/route.ts",
+      "guard": [
+        "client"
+      ],
+      "method": "PUT",
+      "path": "/api/billing"
+    },
+    {
+      "file": "app/api/health/route.ts",
+      "guard": [
+        "admin",
+        "developer"
+      ],
+      "method": "GET",
+      "path": "/api/health"
+    },
+    {
+      "file": "app/api/orders/route.ts",
+      "guard": [
+        "admin",
+        "client"
+      ],
+      "method": "GET",
+      "path": "/api/orders"
+    },
+    {
+      "file": "app/api/orders/route.ts",
+      "guard": [
+        "client"
+      ],
+      "method": "POST",
+      "path": "/api/orders"
+    },
+    {
+      "file": "app/api/orders/[id]/route.ts",
+      "guard": [
+        "admin",
+        "client"
+      ],
+      "method": "GET",
+      "path": "/api/orders/:id"
+    },
+    {
+      "file": "app/api/requests/route.ts",
+      "guard": [
+        "admin",
+        "client",
+        "technician"
+      ],
+      "method": "GET",
+      "path": "/api/requests"
+    },
+    {
+      "file": "app/api/requests/route.ts",
+      "guard": [
+        "client"
+      ],
+      "method": "POST",
+      "path": "/api/requests"
+    },
+    {
+      "file": "app/api/requests/[id]/route.ts",
+      "guard": [
+        "admin",
+        "client",
+        "technician"
+      ],
+      "method": "GET",
+      "path": "/api/requests/:id"
+    },
+    {
+      "file": "app/api/requests/[id]/close/route.ts",
+      "guard": [
+        "admin"
+      ],
+      "method": "POST",
+      "path": "/api/requests/:id/close"
+    },
+    {
+      "file": "app/api/requests/[id]/take/route.ts",
+      "guard": [
+        "technician"
+      ],
+      "method": "POST",
+      "path": "/api/requests/:id/take"
+    },
+    {
+      "file": "app/api/requests/export/route.ts",
+      "guard": [
+        "admin"
+      ],
+      "method": "GET",
+      "path": "/api/requests/export"
+    },
+    {
+      "file": "app/api/users/route.ts",
+      "guard": [
+        "admin"
+      ],
+      "method": "GET",
+      "path": "/api/users"
+    },
+    {
+      "file": "app/api/users/[id]/route.ts",
+      "guard": "public",
+      "method": "DELETE",
+      "path": "/api/users/:id"
+    }
+  ],
+  "routes": [
+    {
+      "file": "app/page.tsx",
+      "guard": "public",
+      "path": "/"
+    },
+    {
+      "file": "app/admin/users/page.tsx",
+      "guard": [
+        "admin"
+      ],
+      "path": "/admin/users"
+    },
+    {
+      "file": "app/billing/page.tsx",
+      "guard": [
+        "client"
+      ],
+      "path": "/billing"
+    },
+    {
+      "file": "app/dashboard/page.tsx",
+      "guard": [
+        "authenticated"
+      ],
+      "path": "/dashboard"
+    },
+    {
+      "file": "app/dev/health/page.tsx",
+      "guard": [
+        "admin",
+        "developer"
+      ],
+      "path": "/dev/health"
+    },
+    {
+      "file": "app/forbidden/page.tsx",
+      "guard": "public",
+      "path": "/forbidden"
+    },
+    {
+      "file": "app/login/page.tsx",
+      "guard": "public",
+      "path": "/login"
+    },
+    {
+      "file": "app/orders/page.tsx",
+      "guard": [
+        "admin",
+        "client"
+      ],
+      "path": "/orders"
+    },
+    {
+      "file": "app/orders/[id]/page.tsx",
+      "guard": [
+        "admin",
+        "client"
+      ],
+      "path": "/orders/:id"
+    },
+    {
+      "file": "app/orders/new/page.tsx",
+      "guard": [
+        "client"
+      ],
+      "path": "/orders/new"
+    },
+    {
+      "file": "app/requests/page.tsx",
+      "guard": [
+        "admin",
+        "client",
+        "technician"
+      ],
+      "path": "/requests"
+    },
+    {
+      "file": "app/requests/[id]/page.tsx",
+      "guard": [
+        "admin",
+        "client",
+        "technician"
+      ],
+      "path": "/requests/:id"
+    },
+    {
+      "file": "app/requests/new/page.tsx",
+      "guard": [
+        "client"
+      ],
+      "path": "/requests/new"
+    }
+  ],
+  "serverActions": []
+}

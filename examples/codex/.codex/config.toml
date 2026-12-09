@@ -1,0 +1,5 @@
+# Project-scoped Codex config (applies to trusted projects). Docs: https://learn.chatgpt.com/docs/extend/mcp?surface=cli
+[mcp_servers.rolegraph]
+command = "npx"
+args = ["--no-install", "rolegraph-mcp"]
+tool_timeout_sec = 120

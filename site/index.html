@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoleGraph — did the agent build what the spec says, without leaking permissions?</title>
+  <meta name="description" content="RoleGraph signs in as every role of a Next.js app, maps role → states → actions, checks every role against every endpoint and returns a deterministic verdict. See the recorded run on a demo app with planted defects.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RoleGraph — did the agent build what the spec says?">
+  <meta property="og:description" content="Every page of every role, crawled. A role × endpoint matrix and a deterministic verdict for Next.js apps built by AI agents.">
+  <meta property="og:url" content="https://sergemiro.github.io/rolegraph/">
+  <meta property="og:image" content="https://sergemiro.github.io/rolegraph/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // theme before first paint: saved choice, else the system preference
+    try {
+      const saved = localStorage.getItem("theme");
+      document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 26 26%22%3E%3Ccircle cx=%2213%22 cy=%2213%22 r=%224%22 fill=%22%238b9dff%22/%3E%3Ccircle cx=%224%22 cy=%226%22 r=%223%22 fill=%22%23a48bff%22/%3E%3Ccircle cx=%2222%22 cy=%225%22 r=%223%22 fill=%22%234cb3ff%22/%3E%3Ccircle cx=%2221.5%22 cy=%2221%22 r=%223%22 fill=%22%23ffa04a%22/%3E%3Ccircle cx=%225%22 cy=%2220.5%22 r=%223%22 fill=%22%23ff79b6%22/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="#top">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="3.2" fill="currentColor"/><circle cx="4" cy="6" r="2.2" fill="var(--r-admin)"/><circle cx="22" cy="5" r="2.2" fill="var(--r-client)"/><circle cx="21.5" cy="21" r="2.2" fill="var(--r-tech)"/><circle cx="5" cy="20.5" r="2.2" fill="var(--r-dev)"/><path d="M13 13L4 6M13 13l9-8M13 13l8.5 8M13 13l-8 7.5" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg>
+        RoleGraph</a>
+      <nav class="navlinks" aria-label="Sections">
+        <a data-i18n="nav.run" href="#run">Live run</a>
+        <a data-i18n="nav.how" href="#how">How it works</a>
+        <a data-i18n="nav.demo" href="#defects">Demo app</a>
+        <a data-i18n="nav.matrix" href="#matrix">Matrix</a>
+        <a data-i18n="nav.loop" href="#loop">Agent loop</a>
+        <a data-i18n="nav.use" href="#use">Use it</a>
+      </nav>
+      <div class="tools">
+        <label class="sr" for="lang" data-i18n="lang.label">Language</label>
+        <select id="lang" class="select"><option value="en">EN</option><option value="fr">FR</option><option value="ru">RU</option></select>
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch light / dark theme">
+          <svg class="i-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+        <a class="btn btn-sm" href="https://github.com/SergeMiro/rolegraph" aria-label="RoleGraph on GitHub">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+          <span>GitHub</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="wrap hero">
+      <div class="hero-a">
+        <p class="pill-eyebrow"><span class="dots" aria-hidden="true"><i class="rc-admin"></i><i class="rc-client"></i><i class="rc-technician"></i><i class="rc-developer"></i></span><span data-i18n="hero.pill">For apps built by AI coding agents</span></p>
+        <h1 data-i18n="hero.h1">Did the agent build what the spec says — <span class="muted">and do permissions leak?</span></h1>
+      </div>
+      <div class="hero-b">
+        <p class="lead" data-i18n="hero.lead">RoleGraph signs in as every role of your Next.js app, maps <strong>role → states → actions</strong>, checks every role against every endpoint, generates Playwright tests and returns a <strong>deterministic verdict</strong>. The LLM is optional, and the agent under test can’t approve its own work.</p>
+        <div class="install">
+          <code><span class="pr">$ </span><span id="install">npm i -D rolegraph @playwright/test</span></code>
+          <button class="icon-btn copy" id="copy" type="button">Copy</button>
+        </div>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#run"><span data-i18n="hero.watch">Watch the run</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+          <a class="btn" data-i18n="hero.quick" href="https://github.com/SergeMiro/rolegraph#quick-start-on-the-demo-app-5-minutes">Quick start in 5 minutes</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="run" class="wrap sec sec-run">
+      <div class="head split">
+        <div class="head-col">
+          <p class="kicker" data-i18n="run.kicker">Recorded run · demo app</p>
+          <h2 class="h2" data-i18n="run.h2">Every page of every role, crawled.</h2>
+        </div>
+        <p class="sub narrow" data-i18n="run.sub">RoleGraph signs in as each role, follows every link, fills and submits every form, and records the states it reached. Below: the real run on the demo app, from <code>scan</code> to a passing <code>gate</code>.</p>
+      </div>
+
+      <div class="card run-card">
+        <div class="toolbar">
+          <div class="chips" id="stages" role="group" aria-label="Pipeline stages"></div>
+          <div class="controls">
+            <button class="icon-btn" id="play" type="button" aria-label="Pause">
+              <svg class="i-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+              <svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+            </button>
+            <button class="icon-btn" id="speed" type="button" aria-label="Playback speed">1×</button>
+            <button class="icon-btn" id="replay" type="button" aria-label="Replay from the start"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+          </div>
+        </div>
+        <div class="run-body">
+          <div class="run-main">
+            <div class="stage" id="stage" role="img"><div id="layer" aria-hidden="true"></div></div>
+            <div class="caption"><span class="cap-tag" id="cap-tag">scan</span><span class="cap-text" id="cap-text"></span><span class="caret" aria-hidden="true"></span></div>
+          </div>
+          <aside class="run-side" aria-label="Run status">
+            <div class="stats3">
+              <div><span class="stat-k" data-i18n="run.states">States</span><span class="stat-v" id="st-states">0</span></div>
+              <div><span class="stat-k" data-i18n="run.open">Open</span><span class="stat-v" id="st-open">0</span></div>
+              <div><span class="stat-k" data-i18n="run.tests">Tests</span><span class="stat-v" id="st-tests">0</span></div>
+            </div>
+            <div class="roles">
+              <p class="focus-txt" id="focus-txt"></p>
+              <div id="roles"></div>
+            </div>
+            <div class="verdict-wrap"><div class="verdict" id="verdict"><span class="v-dot"></span><span class="v-txt"><span class="v-label" id="v-label"></span><span class="v-sub" id="v-sub"></span></span></div></div>
+            <div class="log" id="log"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="lg-hub"></i><span data-i18n="legend.role">role (signed-in user)</span></span>
+        <span><i class="lg-state"></i><span data-i18n="legend.state">page state, sized by its actions</span></span>
+        <span><i class="lg-line"></i><span data-i18n="legend.click">reached by a click or a form</span></span>
+        <span><i class="lg-dash"></i><span data-i18n="legend.url">opened by URL</span></span>
+        <span><span class="pill pill-bad">2</span><span data-i18n="legend.open">open findings</span></span>
+        <span><span class="pill pill-good">✓</span><span data-i18n="legend.fixed">fixed and re-verified</span></span>
+      </div>
+    </section>
+
+    <section id="how" class="wrap sec">
+      <div class="head">
+        <p class="kicker" data-i18n="how.kicker">How it works</p>
+        <h2 class="h2" data-i18n="how.h2">Three sources of truth, one verdict.</h2>
+        <p class="sub" data-i18n="how.sub">The spec says what was meant, the code says what was built, the running app shows what works. Any disagreement between them is a finding. The LLM proposes; code decides.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="step-h"><span class="num">01</span><span class="step-n">scan</span></span><span data-i18n="how.s1">Routes, endpoints and the role guards in the code, written to <code>inventory.json</code>.</span></li>
+        <li><span class="step-h"><span class="num">02</span><span class="step-n">matrix</span></span><span data-i18n="how.s2">Every role, plus anonymous, against every endpoint and page. A second user against the first user’s records.</span></li>
+        <li><span class="step-h"><span class="num">03</span><span class="step-n">explore</span></span><span data-i18n="how.s3">A crawler that clicks, fills and submits everything each role can reach, one graph per role.</span></li>
+        <li><span class="step-h"><span class="num">04</span><span class="step-n">generate · test</span></span><span data-i18n="how.s4">Deterministic Playwright tests: one per action, per form edge case and per denied cell.</span></li>
+        <li><span class="step-h"><span class="num">05</span><span class="step-n">spec</span></span><span data-i18n="how.s5">Claimed but missing, present but not allowed, built but not documented. Only a human approves the expectations.</span></li>
+        <li><span class="step-h"><span class="num">06</span><span class="step-n">gate</span></span><span data-i18n="how.s6">Exit 0 only when nothing is open. A finding closes only through a passing re-check.</span></li>
+      </ol>
+    </section>
+
+    <section id="defects" class="wrap sec">
+      <div class="head">
+        <p class="kicker" data-i18n="defects.kicker">The demo app</p>
+        <h2 class="h2" data-i18n="defects.h2">Six planted defects. Six findings.</h2>
+        <p class="sub" data-i18n="defects.sub">FixIt Portal is a small Next.js 16 app with four roles: client, technician, developer and administrator. Each defect below has a stable finding id derived from its content, so it keeps the same id between runs.</p>
+      </div>
+      <div class="card defects">
+        <div class="defect"><div class="d-text"><span class="num">01</span><span data-i18n="defects.d1"><code>DELETE /api/users/:id</code> has no role check: any role, even anonymous, deletes users</span></div><div class="d-id"><span class="pill pill-stage">matrix</span><span class="fid">api_leak:client:DELETE:/api/users/:id</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">02</span><span data-i18n="defects.d2">A client reads another client’s order by its id, through the API and the page</span></div><div class="d-id"><span class="pill pill-stage">matrix</span><span class="fid">api_leak:client:GET:/api/orders/:id</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">03</span><span data-i18n="defects.d3"><code>/admin/reports</code> is in the spec, but nobody built it</span></div><div class="d-id"><span class="pill pill-stage">spec</span><span class="fid">missing:route:/admin/reports</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">04</span><span data-i18n="defects.d4">Technicians see the <strong>Export</strong> button; the spec allows it for administrators only</span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">unexpected:ui:technician:button:Export</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">05</span><span data-i18n="defects.d5">Order quantity 0 passes validation and crashes with a <strong>500</strong></span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">06</span><span data-i18n="defects.d6">A company <strong>INN</strong> with a checksum: without an LLM it ends up as a blocked form, with one it passes</span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">blocked_form:client:/billing:form:Save billing profile#customer-type=Company</span></div></div>
+      </div>
+    </section>
+
+    <section id="matrix" class="wrap sec">
+      <div class="head split">
+        <div class="head-col">
+          <p class="kicker" data-i18n="matrix.kicker">Role × endpoint matrix</p>
+          <h2 class="h2" id="matrix-h2">150 cells. No browser, no LLM.</h2>
+        </div>
+        <p class="sub narrow" data-i18n="matrix.sub">Expected access comes from the guards in the code and the human-approved spec. Actual is the HTTP status. The owner column is a second user of the same role opening the first user’s record.</p>
+      </div>
+      <div class="card table-card" tabindex="0" role="region" aria-label="Role × endpoint matrix"><table class="table" id="matrix-table"></table></div>
+      <div class="legend">
+        <span><span class="cell allow sm">✓ 200</span><span data-i18n="matrix.allow">allowed, as expected</span></span>
+        <span><span class="cell deny sm">✗ 403</span><span data-i18n="matrix.deny">denied, as expected</span></span>
+        <span><span class="cell leak sm">LEAK</span><span data-i18n="matrix.leak">should be denied, got 200</span></span>
+        <span id="matrix-shown"></span>
+      </div>
+    </section>
+
+    <section id="loop" class="wrap sec">
+      <div class="head">
+        <p class="kicker" data-i18n="loop.kicker">The agent loop</p>
+        <h2 class="h2" data-i18n="loop.h2">The agent fixes. The gate decides.</h2>
+        <p class="sub" data-i18n="loop.sub">The coding agent only follows <code>rolegraph next</code>. A Stop hook won’t let it finish while the gate fails, and it can’t approve its own expectations.</p>
+      </div>
+      <ol class="flow">
+        <li><span>status</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li><span>next</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li><span>fix</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li><span>verify --id</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+        <li><span class="last">gate</span></li>
+      </ol>
+      <div class="compare">
+        <div class="card ba bad">
+          <div class="ba-top"><span data-i18n="loop.before">before the agent</span><span class="pill pill-bad" id="b-exit">exit 1</span></div>
+          <div class="ba-big"><span class="ba-n" id="b-open">9</span><span id="b-open-t"></span></div>
+          <div class="ba-types" id="b-types"></div>
+          <div class="ba-cov" id="b-cov"></div>
+        </div>
+        <div class="card ba good">
+          <div class="ba-top"><span data-i18n="loop.after">after fix → verify → gate</span><span class="pill pill-good" id="a-exit">exit 0</span></div>
+          <div class="ba-big"><span class="ba-n" id="a-open">0</span><span id="a-open-t"></span></div>
+          <div class="ba-fixes" data-i18n="loop.fixes"><span>role check on <b>DELETE /api/users/[id]</b></span><span>owner check on orders, API and page</span><span><b>/admin/reports</b> implemented · quantity ≥ 1 · Export for admins only</span></div>
+          <div class="ba-cov" id="a-cov"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="use" class="wrap sec">
+      <div class="head">
+        <p class="kicker" data-i18n="use.kicker">Use it</p>
+        <h2 class="h2" data-i18n="use.h2">In your project.</h2>
+        <p class="sub" data-i18n="use.sub">First version: Next.js App Router + TypeScript. Published on npm as <a href="https://www.npmjs.com/package/rolegraph">rolegraph</a>.</p>
+      </div>
+      <div class="cards">
+        <div class="card use-card">
+          <span class="use-k">CLI</span>
+          <pre class="term"><span class="pr">$ </span>npx rolegraph init
+<span class="pr">$ </span>npx rolegraph doctor
+<span class="pr">$ </span>npx rolegraph ci
+<span class="pr">$ </span>npx rolegraph next</pre>
+          <p data-i18n="use.cli">Config, AGENTS.md, CODEOWNERS and a Stop hook; a health check; everything from scratch plus the gate; what to fix first.</p>
+        </div>
+        <div class="card use-card">
+          <span class="use-k">Agents</span>
+          <p data-i18n="use.agents1">Claude Code and Codex get every command as an MCP tool (<code>rolegraph-mcp</code>) except <code>approve</code>.</p>
+          <p data-i18n="use.agents2">A Stop hook blocks the agent from finishing while the gate fails.</p>
+        </div>
+        <div class="card use-card">
+          <span class="use-k">CI</span>
+          <p data-i18n="use.ci1">CI deletes <code>state.json</code>, rebuilds everything, then recomputes the approval lock from the spec.</p>
+          <p data-i18n="use.ci2">CODEOWNERS protects <code>rolegraph/</code>.</p>
+        </div>
+      </div>
+      <p class="scope" data-i18n="use.scope">Scope: RoleGraph checks that nothing the spec claims is missing and that permissions don’t leak. It doesn’t prove production readiness, races, load, or business logic the spec doesn’t describe. <a href="https://github.com/SergeMiro/rolegraph#limitations">Limitations</a></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div class="foot-brand">
+        <span class="foot-name">RoleGraph</span>
+        <span data-i18n="foot.desc">A deterministic verdict for Next.js apps built by AI coding agents: what the spec claims, what the code has and what the running app does.</span>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="https://github.com/SergeMiro/rolegraph">GitHub</a>
+        <a href="https://github.com/SergeMiro/rolegraph#readme">README</a>
+        <a data-i18n="foot.issues" href="https://github.com/SergeMiro/rolegraph/issues">Issues</a>
+        <a data-i18n="foot.license" href="https://github.com/SergeMiro/rolegraph/blob/main/LICENSE">MIT License</a>
+      </nav>
+    </div>
+    <div class="wrap foot-meta" id="foot-meta"></div>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

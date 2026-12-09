@@ -1,0 +1,409 @@
+{
+  "role": "developer",
+  "start": "044d373a704b5906",
+  "states": [
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "044d373a704b5906"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "a88912d7a18728ad"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dev/health",
+          "id": "link:/dev/health",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Health",
+            "value": "link"
+          },
+          "name": "Health",
+          "outcome": "ok",
+          "target": "08e5333048e035b2"
+        }
+      ],
+      "id": "044d373a704b5906",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/"
+        }
+      ],
+      "role": "developer",
+      "route": "/",
+      "title": "FixIt Portal",
+      "url": "/"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "044d373a704b5906"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "a88912d7a18728ad"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dev/health",
+          "id": "link:/dev/health",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Health",
+            "value": "link"
+          },
+          "name": "Health",
+          "outcome": "ok",
+          "target": "08e5333048e035b2"
+        }
+      ],
+      "id": "a88912d7a18728ad",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/dashboard"
+        }
+      ],
+      "role": "developer",
+      "route": "/dashboard",
+      "title": "FixIt Portal",
+      "url": "/dashboard"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [
+            {
+              "method": "GET",
+              "path": "/api/health",
+              "status": 200
+            }
+          ],
+          "destructive": false,
+          "id": "button:Check health",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Check health",
+            "value": "button"
+          },
+          "name": "Check health",
+          "outcome": "ok",
+          "target": "08e5333048e035b2"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "044d373a704b5906"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "a88912d7a18728ad"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dev/health",
+          "id": "link:/dev/health",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Health",
+            "value": "link"
+          },
+          "name": "Health",
+          "outcome": "ok",
+          "target": "08e5333048e035b2"
+        }
+      ],
+      "id": "08e5333048e035b2",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/dev/health"
+        }
+      ],
+      "role": "developer",
+      "route": "/dev/health",
+      "title": "FixIt Portal",
+      "url": "/dev/health"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "044d373a704b5906"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "a88912d7a18728ad"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dev/health",
+          "id": "link:/dev/health",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Health",
+            "value": "link"
+          },
+          "name": "Health",
+          "outcome": "ok",
+          "target": "08e5333048e035b2"
+        }
+      ],
+      "id": "e6fd69ae604a9bbc",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/forbidden"
+        }
+      ],
+      "role": "developer",
+      "route": "/forbidden",
+      "title": "FixIt Portal",
+      "url": "/forbidden"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "form:Sign in",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Sign in",
+          "outcome": "not_run",
+          "skipped": "login form (handled by auth)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "044d373a704b5906"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "a88912d7a18728ad"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dev/health",
+          "id": "link:/dev/health",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Health",
+            "value": "link"
+          },
+          "name": "Health",
+          "outcome": "ok",
+          "target": "08e5333048e035b2"
+        }
+      ],
+      "id": "8ca70d1577a6e35c",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/login"
+        }
+      ],
+      "role": "developer",
+      "route": "/login",
+      "title": "FixIt Portal",
+      "url": "/login"
+    }
+  ]
+}

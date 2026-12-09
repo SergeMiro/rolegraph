@@ -1,0 +1,44 @@
+name: RoleGraph
+description: Rebuild the RoleGraph state from scratch, upload findings to code scanning (SARIF), fail on the gate.
+branding:
+  icon: shield
+  color: purple
+inputs:
+  working-directory:
+    description: Project directory that contains rolegraph/ (the app must already be running)
+    default: "."
+  args:
+    description: Extra arguments for `rolegraph ci`, e.g. `--skip test` (a skipped required phase fails the gate)
+    default: ""
+  sarif:
+    description: Upload findings to GitHub code scanning (needs `permissions: security-events: write`)
+    default: "true"
+outputs:
+  passed:
+    description: "\"true\" when the gate passed"
+    value: ${{ steps.ci.outputs.passed }}
+runs:
+  using: composite
+  steps:
+    - id: ci
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ARGS: ${{ inputs.args }}
+      run: |
+        set +e
+        # shellcheck disable=SC2086 # ARGS is a list of flags
+        npx --no-install rolegraph ci $ARGS > rolegraph-ci.json
+        code=$?
+        npx --no-install rolegraph report --format sarif > /dev/null
+        npx --no-install rolegraph report --format junit > /dev/null
+        npx --no-install rolegraph report --format html > /dev/null
+        echo "passed=$([ "$code" = 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+    - if: inputs.sarif == 'true'
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      with:
+        sarif_file: ${{ inputs.working-directory }}/rolegraph/results/rolegraph.sarif
+        category: rolegraph
+    - shell: bash
+      run: exit ${{ steps.ci.outputs.code }}

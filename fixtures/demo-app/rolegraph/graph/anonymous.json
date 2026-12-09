@@ -1,0 +1,154 @@
+{
+  "role": "anonymous",
+  "start": "8749165825904174",
+  "states": [
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "8749165825904174"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/login",
+          "id": "link:/login",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Sign in",
+            "value": "link"
+          },
+          "name": "Sign in",
+          "outcome": "ok",
+          "target": "e5664d87ff934be1"
+        }
+      ],
+      "id": "8749165825904174",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/"
+        }
+      ],
+      "role": "anonymous",
+      "route": "/",
+      "title": "FixIt Portal",
+      "url": "/"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "8749165825904174"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/login",
+          "id": "link:/login",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Sign in",
+            "value": "link"
+          },
+          "name": "Sign in",
+          "outcome": "ok",
+          "target": "e5664d87ff934be1"
+        }
+      ],
+      "id": "4d595728c68f5753",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/forbidden"
+        }
+      ],
+      "role": "anonymous",
+      "route": "/forbidden",
+      "title": "FixIt Portal",
+      "url": "/forbidden"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "form:Sign in",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Sign in",
+          "outcome": "not_run",
+          "skipped": "login form (handled by auth)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "8749165825904174"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/login",
+          "id": "link:/login",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Sign in",
+            "value": "link"
+          },
+          "name": "Sign in",
+          "outcome": "ok",
+          "target": "e5664d87ff934be1"
+        }
+      ],
+      "id": "e5664d87ff934be1",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/login"
+        }
+      ],
+      "role": "anonymous",
+      "route": "/login",
+      "title": "FixIt Portal",
+      "url": "/login"
+    }
+  ]
+}

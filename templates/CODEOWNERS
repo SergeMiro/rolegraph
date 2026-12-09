@@ -1,0 +1,7 @@
+# RoleGraph: humans own what the agent must not change
+/rolegraph/config.ts           @your-team
+/rolegraph/expectations.yaml   @your-team
+/rolegraph/flows.yaml          @your-team
+/rolegraph/waivers.yaml        @your-team
+/rolegraph/approval.lock.json  @your-team
+/SPEC.md                       @your-team

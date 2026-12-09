@@ -1,0 +1,592 @@
+{
+  "role": "technician",
+  "start": "5ac05ed2a6bc7d5d",
+  "states": [
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "5ac05ed2a6bc7d5d"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "037fad970e0e751c"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        }
+      ],
+      "id": "5ac05ed2a6bc7d5d",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/"
+        }
+      ],
+      "role": "technician",
+      "route": "/",
+      "title": "FixIt Portal",
+      "url": "/"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "5ac05ed2a6bc7d5d"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "037fad970e0e751c"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        }
+      ],
+      "id": "037fad970e0e751c",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/dashboard"
+        }
+      ],
+      "role": "technician",
+      "route": "/dashboard",
+      "title": "FixIt Portal",
+      "url": "/dashboard"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "5ac05ed2a6bc7d5d"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "037fad970e0e751c"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        }
+      ],
+      "id": "c18f045ebf7d465f",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/forbidden"
+        }
+      ],
+      "role": "technician",
+      "route": "/forbidden",
+      "title": "FixIt Portal",
+      "url": "/forbidden"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "form:Sign in",
+          "kind": "form",
+          "locator": {
+            "by": "css",
+            "value": "main > form"
+          },
+          "name": "Sign in",
+          "outcome": "not_run",
+          "skipped": "login form (handled by auth)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "5ac05ed2a6bc7d5d"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "037fad970e0e751c"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        }
+      ],
+      "id": "a01084380d4cd1e9",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/login"
+        }
+      ],
+      "role": "technician",
+      "route": "/login",
+      "title": "FixIt Portal",
+      "url": "/login"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [
+            {
+              "method": "POST",
+              "path": "/api/requests/:id/take",
+              "status": 200
+            }
+          ],
+          "destructive": false,
+          "id": "button:Take in work",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Take in work",
+            "value": "button"
+          },
+          "name": "Take in work",
+          "outcome": "ok",
+          "target": "ca38107a65a27ffb"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "5ac05ed2a6bc7d5d"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "037fad970e0e751c"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        }
+      ],
+      "id": "c4db75fe0a4f079b",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/requests/1"
+        }
+      ],
+      "role": "technician",
+      "route": "/requests/:id",
+      "title": "FixIt Portal",
+      "url": "/requests/1"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "5ac05ed2a6bc7d5d"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "037fad970e0e751c"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        }
+      ],
+      "id": "ca38107a65a27ffb",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/requests/2"
+        }
+      ],
+      "role": "technician",
+      "route": "/requests/:id",
+      "title": "FixIt Portal",
+      "url": "/requests/2"
+    },
+    {
+      "actions": [
+        {
+          "apiCalls": [
+            {
+              "method": "GET",
+              "path": "/api/requests/export",
+              "status": 403
+            }
+          ],
+          "destructive": false,
+          "id": "button:Export",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Export",
+            "value": "button"
+          },
+          "name": "Export",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "id": "button:Log out",
+          "kind": "button",
+          "locator": {
+            "by": "role",
+            "name": "Log out",
+            "value": "button"
+          },
+          "name": "Log out",
+          "outcome": "not_run",
+          "skipped": "ignored (session)"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/",
+          "id": "link:/",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Home",
+            "value": "link"
+          },
+          "name": "Home",
+          "outcome": "ok",
+          "target": "5ac05ed2a6bc7d5d"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/dashboard",
+          "id": "link:/dashboard",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Dashboard",
+            "value": "link"
+          },
+          "name": "Dashboard",
+          "outcome": "ok",
+          "target": "037fad970e0e751c"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests",
+          "id": "link:/requests",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Requests",
+            "value": "link"
+          },
+          "name": "Requests",
+          "outcome": "ok",
+          "target": "588a6f53a8d3b1bf"
+        },
+        {
+          "apiCalls": [],
+          "destructive": false,
+          "href": "/requests/1",
+          "id": "link:/requests/:id",
+          "kind": "link",
+          "locator": {
+            "by": "role",
+            "name": "Request #1",
+            "value": "link"
+          },
+          "name": "Request #1",
+          "outcome": "ok",
+          "target": "c4db75fe0a4f079b"
+        }
+      ],
+      "id": "588a6f53a8d3b1bf",
+      "path": [
+        {
+          "kind": "goto",
+          "url": "/requests"
+        }
+      ],
+      "role": "technician",
+      "route": "/requests",
+      "title": "FixIt Portal",
+      "url": "/requests"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node rolegraph/hooks/rolegraph-stop.mjs",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
