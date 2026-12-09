@@ -2,7 +2,7 @@
 
 # RoleGraph
 
-**Did the AI agent build what the spec says — and do permissions leak?**
+**Role-based testing for Next.js apps: finds permission leaks and missing features.**
 
 [![npm](https://img.shields.io/npm/v/rolegraph?color=8b9dff)](https://www.npmjs.com/package/rolegraph)
 [![ci](https://github.com/SergeMiro/rolegraph/actions/workflows/ci.yml/badge.svg)](https://github.com/SergeMiro/rolegraph/actions/workflows/ci.yml)

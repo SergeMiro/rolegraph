@@ -1,7 +1,7 @@
 {
   "name": "rolegraph",
-  "version": "0.2.0",
-  "description": "Verify that an AI-built Next.js app really has the features its spec claims and that role permissions don't leak.",
+  "version": "0.2.1",
+  "description": "Role-based testing for Next.js apps: finds permission leaks and missing features by comparing the spec, the code and the running app.",
   "license": "MIT",
   "type": "module",
   "engines": {

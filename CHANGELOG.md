@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- README, package description and site: plain wording that names what RoleGraph checks.
+
 ## 0.2.0
 
 **Verdict**
