@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RoleGraph — did the agent build what the spec says, without leaking permissions?</title>
-  <meta name="description" content="RoleGraph signs in as every role of a Next.js app, maps role → states → actions, checks every role against every endpoint and returns a deterministic verdict. See the recorded run on a demo app with planted defects.">
+  <title>RoleGraph: role-based access and spec testing for Next.js apps</title>
+  <meta name="description" content="RoleGraph signs in as every role of a Next.js app, crawls it, calls every endpoint as every role and compares the results with the spec. Playwright tests and a pass/fail verdict for CI.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="RoleGraph — did the agent build what the spec says?">
-  <meta property="og:description" content="Every page of every role, crawled. A role × endpoint matrix and a deterministic verdict for Next.js apps built by AI agents.">
+  <meta property="og:title" content="RoleGraph: role-based access and spec testing for Next.js">
+  <meta property="og:description" content="Finds missing features and permission leaks in Next.js apps built with AI coding agents.">
   <meta property="og:url" content="https://sergemiro.github.io/rolegraph/">
   <meta property="og:image" content="https://sergemiro.github.io/rolegraph/og.png">
   <meta property="og:image:width" content="1200">
@@ -33,12 +33,12 @@
         <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="3.2" fill="currentColor"/><circle cx="4" cy="6" r="2.2" fill="var(--r-admin)"/><circle cx="22" cy="5" r="2.2" fill="var(--r-client)"/><circle cx="21.5" cy="21" r="2.2" fill="var(--r-tech)"/><circle cx="5" cy="20.5" r="2.2" fill="var(--r-dev)"/><path d="M13 13L4 6M13 13l9-8M13 13l8.5 8M13 13l-8 7.5" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg>
         RoleGraph</a>
       <nav class="navlinks" aria-label="Sections">
-        <a data-i18n="nav.run" href="#run">Live run</a>
+        <a data-i18n="nav.run" href="#run">Demo run</a>
         <a data-i18n="nav.how" href="#how">How it works</a>
-        <a data-i18n="nav.demo" href="#defects">Demo app</a>
-        <a data-i18n="nav.matrix" href="#matrix">Matrix</a>
-        <a data-i18n="nav.loop" href="#loop">Agent loop</a>
-        <a data-i18n="nav.use" href="#use">Use it</a>
+        <a data-i18n="nav.demo" href="#defects">Findings</a>
+        <a data-i18n="nav.matrix" href="#matrix">Access matrix</a>
+        <a data-i18n="nav.loop" href="#loop">AI agents</a>
+        <a data-i18n="nav.use" href="#use">Get started</a>
       </nav>
       <div class="tools">
         <label class="sr" for="lang" data-i18n="lang.label">Language</label>
@@ -57,11 +57,11 @@
   <main id="top">
     <section class="wrap hero">
       <div class="hero-a">
-        <p class="pill-eyebrow"><span class="dots" aria-hidden="true"><i class="rc-admin"></i><i class="rc-client"></i><i class="rc-technician"></i><i class="rc-developer"></i></span><span data-i18n="hero.pill">For apps built by AI coding agents</span></p>
-        <h1 data-i18n="hero.h1">Did the agent build what the spec says — <span class="muted">and do permissions leak?</span></h1>
+        <p class="pill-eyebrow"><span class="dots" aria-hidden="true"><i class="rc-admin"></i><i class="rc-client"></i><i class="rc-technician"></i><i class="rc-developer"></i></span><span data-i18n="hero.pill">Role-based testing for Next.js apps</span></p>
+        <h1 data-i18n="hero.h1">Finds permission leaks <span class="muted">and missing features.</span></h1>
       </div>
       <div class="hero-b">
-        <p class="lead" data-i18n="hero.lead">RoleGraph signs in as every role of your Next.js app, maps <strong>role → states → actions</strong>, checks every role against every endpoint, generates Playwright tests and returns a <strong>deterministic verdict</strong>. The LLM is optional, and the agent under test can’t approve its own work.</p>
+        <p class="lead" data-i18n="hero.lead">RoleGraph signs in as each role, crawls the app, calls every endpoint as every role and compares the results with your spec. It generates Playwright tests and returns a <strong>pass/fail verdict</strong> for CI. The verdict is computed by code; an LLM is optional, and only a person can approve the expected access rules.</p>
         <div class="install">
           <code><span class="pr">$ </span><span id="install">npm i -D rolegraph @playwright/test</span></code>
           <button class="icon-btn copy" id="copy" type="button">Copy</button>
@@ -69,7 +69,7 @@
         <div class="ctas">
           <a class="btn btn-primary" href="#run"><span data-i18n="hero.watch">Watch the run</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
-          <a class="btn" data-i18n="hero.quick" href="https://github.com/SergeMiro/rolegraph#quick-start-on-the-demo-app-5-minutes">Quick start in 5 minutes</a>
+          <a class="btn" data-i18n="hero.quick" href="https://github.com/SergeMiro/rolegraph#quick-start-on-the-demo-app-5-minutes">Quick start (5 min)</a>
         </div>
       </div>
     </section>
@@ -78,9 +78,9 @@
       <div class="head split">
         <div class="head-col">
           <p class="kicker" data-i18n="run.kicker">Recorded run · demo app</p>
-          <h2 class="h2" data-i18n="run.h2">Every page of every role, crawled.</h2>
+          <h2 class="h2" data-i18n="run.h2">Crawls the app as every role</h2>
         </div>
-        <p class="sub narrow" data-i18n="run.sub">RoleGraph signs in as each role, follows every link, fills and submits every form, and records the states it reached. Below: the real run on the demo app, from <code>scan</code> to a passing <code>gate</code>.</p>
+        <p class="sub narrow" data-i18n="run.sub">RoleGraph signs in as each role, follows links, fills in and submits forms, and builds a graph of the pages and actions available to that role. Below is a recorded run on the demo app, from <code>scan</code> to a passing <code>gate</code>.</p>
       </div>
 
       <div class="card run-card">
@@ -118,7 +118,7 @@
 
       <div class="legend">
         <span><i class="lg-hub"></i><span data-i18n="legend.role">role (signed-in user)</span></span>
-        <span><i class="lg-state"></i><span data-i18n="legend.state">page state, sized by its actions</span></span>
+        <span><i class="lg-state"></i><span data-i18n="legend.state">page state, sized by number of actions</span></span>
         <span><i class="lg-line"></i><span data-i18n="legend.click">reached by a click or a form</span></span>
         <span><i class="lg-dash"></i><span data-i18n="legend.url">opened by URL</span></span>
         <span><span class="pill pill-bad">2</span><span data-i18n="legend.open">open findings</span></span>
@@ -129,57 +129,57 @@
     <section id="how" class="wrap sec">
       <div class="head">
         <p class="kicker" data-i18n="how.kicker">How it works</p>
-        <h2 class="h2" data-i18n="how.h2">Three sources of truth, one verdict.</h2>
-        <p class="sub" data-i18n="how.sub">The spec says what was meant, the code says what was built, the running app shows what works. Any disagreement between them is a finding. The LLM proposes; code decides.</p>
+        <h2 class="h2" data-i18n="how.h2">Compares the spec, the code and the running app</h2>
+        <p class="sub" data-i18n="how.sub">The spec describes what should exist, the code shows what was built, and the running app shows what actually works. Every mismatch is reported as a finding. An LLM can draft and suggest; every result is computed by code.</p>
       </div>
       <ol class="steps">
-        <li><span class="step-h"><span class="num">01</span><span class="step-n">scan</span></span><span data-i18n="how.s1">Routes, endpoints and the role guards in the code, written to <code>inventory.json</code>.</span></li>
-        <li><span class="step-h"><span class="num">02</span><span class="step-n">matrix</span></span><span data-i18n="how.s2">Every role, plus anonymous, against every endpoint and page. A second user against the first user’s records.</span></li>
-        <li><span class="step-h"><span class="num">03</span><span class="step-n">explore</span></span><span data-i18n="how.s3">A crawler that clicks, fills and submits everything each role can reach, one graph per role.</span></li>
-        <li><span class="step-h"><span class="num">04</span><span class="step-n">generate · test</span></span><span data-i18n="how.s4">Deterministic Playwright tests: one per action, per form edge case and per denied cell.</span></li>
-        <li><span class="step-h"><span class="num">05</span><span class="step-n">spec</span></span><span data-i18n="how.s5">Claimed but missing, present but not allowed, built but not documented. Only a human approves the expectations.</span></li>
-        <li><span class="step-h"><span class="num">06</span><span class="step-n">gate</span></span><span data-i18n="how.s6">Exit 0 only when nothing is open. A finding closes only through a passing re-check.</span></li>
+        <li><span class="step-h"><span class="num">01</span><span class="step-n">scan</span></span><span data-i18n="how.s1">Reads routes, API endpoints, server actions and role checks from the code (App Router and Pages Router) into <code>inventory.json</code>.</span></li>
+        <li><span class="step-h"><span class="num">02</span><span class="step-n">matrix</span></span><span data-i18n="how.s2">Calls every endpoint, page and server action as every role and as an anonymous user. Checks access to another user’s and another organization’s records, and sensitive fields in JSON responses.</span></li>
+        <li><span class="step-h"><span class="num">03</span><span class="step-n">explore</span></span><span data-i18n="how.s3">Signs in as each role and clicks, fills in and submits everything that role can reach. Builds one graph per role.</span></li>
+        <li><span class="step-h"><span class="num">04</span><span class="step-n">generate · test</span></span><span data-i18n="how.s4">Generates Playwright tests: one per action, per form edge case and per denied request.</span></li>
+        <li><span class="step-h"><span class="num">05</span><span class="step-n">spec</span></span><span data-i18n="how.s5">Reports features the spec describes but the app lacks, and actions the app allows but the spec does not. Expected access rules are approved by a person, never by the agent.</span></li>
+        <li><span class="step-h"><span class="num">06</span><span class="step-n">gate</span></span><span data-i18n="how.s6">Exits with 0 only when no finding is open. A finding closes only when its check passes again.</span></li>
       </ol>
     </section>
 
     <section id="defects" class="wrap sec">
       <div class="head">
-        <p class="kicker" data-i18n="defects.kicker">The demo app</p>
-        <h2 class="h2" data-i18n="defects.h2">Six planted defects. Six findings.</h2>
-        <p class="sub" data-i18n="defects.sub">FixIt Portal is a small Next.js 16 app with four roles: client, technician, developer and administrator. Each defect below has a stable finding id derived from its content, so it keeps the same id between runs.</p>
+        <p class="kicker" data-i18n="defects.kicker">Demo app</p>
+        <h2 class="h2" data-i18n="defects.h2">Detects access leaks, missing pages and broken forms</h2>
+        <p class="sub" data-i18n="defects.sub">FixIt Portal is a small Next.js 16 app with four roles (client, technician, developer, administrator) and six intentional defects. RoleGraph finds all six. Each finding has a stable id derived from its content, so a defect keeps the same id across runs.</p>
       </div>
       <div class="card defects">
-        <div class="defect"><div class="d-text"><span class="num">01</span><span data-i18n="defects.d1"><code>DELETE /api/users/:id</code> has no role check: any role, even anonymous, deletes users</span></div><div class="d-id"><span class="pill pill-stage">matrix</span><span class="fid">api_leak:client:DELETE:/api/users/:id</span></div></div>
-        <div class="defect"><div class="d-text"><span class="num">02</span><span data-i18n="defects.d2">A client reads another client’s order by its id, through the API and the page</span></div><div class="d-id"><span class="pill pill-stage">matrix</span><span class="fid">api_leak:client:GET:/api/orders/:id</span></div></div>
-        <div class="defect"><div class="d-text"><span class="num">03</span><span data-i18n="defects.d3"><code>/admin/reports</code> is in the spec, but nobody built it</span></div><div class="d-id"><span class="pill pill-stage">spec</span><span class="fid">missing:route:/admin/reports</span></div></div>
-        <div class="defect"><div class="d-text"><span class="num">04</span><span data-i18n="defects.d4">Technicians see the <strong>Export</strong> button; the spec allows it for administrators only</span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">unexpected:ui:technician:button:Export</span></div></div>
-        <div class="defect"><div class="d-text"><span class="num">05</span><span data-i18n="defects.d5">Order quantity 0 passes validation and crashes with a <strong>500</strong></span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)</span></div></div>
-        <div class="defect"><div class="d-text"><span class="num">06</span><span data-i18n="defects.d6">A company <strong>INN</strong> with a checksum: without an LLM it ends up as a blocked form, with one it passes</span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">blocked_form:client:/billing:form:Save billing profile#customer-type=Company</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">01</span><span data-i18n="defects.d1"><code>DELETE /api/users/:id</code> has no role check: any role, even an anonymous user, can delete users</span></div><div class="d-id"><span class="pill pill-stage">matrix</span><span class="fid">api_leak:client:DELETE:/api/users/:id</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">02</span><span data-i18n="defects.d2">A client can open another client’s order by id, both through the API and the page</span></div><div class="d-id"><span class="pill pill-stage">matrix</span><span class="fid">api_leak:client:GET:/api/orders/:id</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">03</span><span data-i18n="defects.d3"><code>/admin/reports</code> is described in the spec but was never built</span></div><div class="d-id"><span class="pill pill-stage">spec</span><span class="fid">missing:route:/admin/reports</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">04</span><span data-i18n="defects.d4">Technicians see the <strong>Export</strong> button, which the spec reserves for administrators</span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">unexpected:ui:technician:button:Export</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">05</span><span data-i18n="defects.d5">An order quantity of 0 passes validation and causes a <strong>500</strong> error</span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)</span></div></div>
+        <div class="defect"><div class="d-text"><span class="num">06</span><span data-i18n="defects.d6">A company tax ID (<strong>INN</strong>) with a checksum: without an LLM the form is reported as blocked; with an LLM it is filled in correctly</span></div><div class="d-id"><span class="pill pill-stage">explore</span><span class="fid">blocked_form:client:/billing:form:Save billing profile#customer-type=Company</span></div></div>
       </div>
     </section>
 
     <section id="matrix" class="wrap sec">
       <div class="head split">
         <div class="head-col">
-          <p class="kicker" data-i18n="matrix.kicker">Role × endpoint matrix</p>
-          <h2 class="h2" id="matrix-h2">150 cells. No browser, no LLM.</h2>
+          <p class="kicker" data-i18n="matrix.kicker">Access matrix</p>
+          <h2 class="h2" id="matrix-h2">Checks 150 role × endpoint combinations</h2>
         </div>
-        <p class="sub narrow" data-i18n="matrix.sub">Expected access comes from the guards in the code and the human-approved spec. Actual is the HTTP status. The owner column is a second user of the same role opening the first user’s record.</p>
+        <p class="sub narrow" data-i18n="matrix.sub">These checks are plain HTTP requests, without a browser or an LLM. The expected result comes from the role checks in the code and the approved spec; the actual result is the HTTP status. The owner column shows a second user of the same role opening the first user’s record.</p>
       </div>
       <div class="card table-card" tabindex="0" role="region" aria-label="Role × endpoint matrix"><table class="table" id="matrix-table"></table></div>
       <div class="legend">
         <span><span class="cell allow sm">✓ 200</span><span data-i18n="matrix.allow">allowed, as expected</span></span>
         <span><span class="cell deny sm">✗ 403</span><span data-i18n="matrix.deny">denied, as expected</span></span>
-        <span><span class="cell leak sm">LEAK</span><span data-i18n="matrix.leak">should be denied, got 200</span></span>
+        <span><span class="cell leak sm">LEAK</span><span data-i18n="matrix.leak">should be denied, returned 200</span></span>
         <span id="matrix-shown"></span>
       </div>
     </section>
 
     <section id="loop" class="wrap sec">
       <div class="head">
-        <p class="kicker" data-i18n="loop.kicker">The agent loop</p>
-        <h2 class="h2" data-i18n="loop.h2">The agent fixes. The gate decides.</h2>
-        <p class="sub" data-i18n="loop.sub">The coding agent only follows <code>rolegraph next</code>. A Stop hook won’t let it finish while the gate fails, and it can’t approve its own expectations.</p>
+        <p class="kicker" data-i18n="loop.kicker">AI coding agents</p>
+        <h2 class="h2" data-i18n="loop.h2">Guides the coding agent until every check passes</h2>
+        <p class="sub" data-i18n="loop.sub">The agent works from <code>rolegraph next</code>: fix the top finding, then re-run only its check. A Stop hook keeps the agent from finishing while the gate fails, and the agent cannot approve its own expected rules.</p>
       </div>
       <ol class="flow">
         <li><span>status</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
@@ -190,7 +190,7 @@
       </ol>
       <div class="compare">
         <div class="card ba bad">
-          <div class="ba-top"><span data-i18n="loop.before">before the agent</span><span class="pill pill-bad" id="b-exit">exit 1</span></div>
+          <div class="ba-top"><span data-i18n="loop.before">before the fixes</span><span class="pill pill-bad" id="b-exit">exit 1</span></div>
           <div class="ba-big"><span class="ba-n" id="b-open">9</span><span id="b-open-t"></span></div>
           <div class="ba-types" id="b-types"></div>
           <div class="ba-cov" id="b-cov"></div>
@@ -206,9 +206,9 @@
 
     <section id="use" class="wrap sec">
       <div class="head">
-        <p class="kicker" data-i18n="use.kicker">Use it</p>
-        <h2 class="h2" data-i18n="use.h2">In your project.</h2>
-        <p class="sub" data-i18n="use.sub">First version: Next.js App Router + TypeScript. Published on npm as <a href="https://www.npmjs.com/package/rolegraph">rolegraph</a>.</p>
+        <p class="kicker" data-i18n="use.kicker">Get started</p>
+        <h2 class="h2" data-i18n="use.h2">Run it in your project</h2>
+        <p class="sub" data-i18n="use.sub">Supports Next.js (App Router and Pages Router) with TypeScript. Available on npm as <a href="https://www.npmjs.com/package/rolegraph">rolegraph</a>.</p>
       </div>
       <div class="cards">
         <div class="card use-card">
@@ -217,20 +217,20 @@
 <span class="pr">$ </span>npx rolegraph doctor
 <span class="pr">$ </span>npx rolegraph ci
 <span class="pr">$ </span>npx rolegraph next</pre>
-          <p data-i18n="use.cli">Config, AGENTS.md, CODEOWNERS and a Stop hook; a health check; everything from scratch plus the gate; what to fix first.</p>
+          <p data-i18n="use.cli">Creates the config, AGENTS.md, CODEOWNERS and a Stop hook; checks the setup; runs every check from scratch and applies the gate; shows what to fix first.</p>
         </div>
         <div class="card use-card">
           <span class="use-k">Agents</span>
-          <p data-i18n="use.agents1">Claude Code and Codex get every command as an MCP tool (<code>rolegraph-mcp</code>) except <code>approve</code>.</p>
-          <p data-i18n="use.agents2">A Stop hook blocks the agent from finishing while the gate fails.</p>
+          <p data-i18n="use.agents1">Claude Code and Codex get every command as an MCP tool (<code>rolegraph-mcp</code>), except <code>approve</code>.</p>
+          <p data-i18n="use.agents2">A Stop hook keeps the agent from finishing while the gate fails.</p>
         </div>
         <div class="card use-card">
           <span class="use-k">CI</span>
-          <p data-i18n="use.ci1">CI deletes <code>state.json</code>, rebuilds everything, then recomputes the approval lock from the spec.</p>
-          <p data-i18n="use.ci2">CODEOWNERS protects <code>rolegraph/</code>.</p>
+          <p data-i18n="use.ci1">A GitHub Action runs every check from scratch, uploads findings to code scanning (SARIF) and fails the build if the gate fails.</p>
+          <p data-i18n="use.ci2">Reports in Markdown, HTML, SARIF and JUnit. CODEOWNERS protects <code>rolegraph/</code>.</p>
         </div>
       </div>
-      <p class="scope" data-i18n="use.scope">Scope: RoleGraph checks that nothing the spec claims is missing and that permissions don’t leak. It doesn’t prove production readiness, races, load, or business logic the spec doesn’t describe. <a href="https://github.com/SergeMiro/rolegraph#limitations">Limitations</a></p>
+      <p class="scope" data-i18n="use.scope">Scope: RoleGraph checks that the features described in the spec exist and that access rules hold. It does not test performance, race conditions, or business logic the spec does not describe. <a href="https://github.com/SergeMiro/rolegraph#limitations">Limitations</a></p>
     </section>
   </main>
 
@@ -238,7 +238,7 @@
     <div class="wrap foot-in">
       <div class="foot-brand">
         <span class="foot-name">RoleGraph</span>
-        <span data-i18n="foot.desc">A deterministic verdict for Next.js apps built by AI coding agents: what the spec claims, what the code has and what the running app does.</span>
+        <span data-i18n="foot.desc">Role-based access and spec testing for Next.js apps: compares the spec, the code and the running app, and returns a pass/fail verdict.</span>
       </div>
       <nav class="foot-links" aria-label="Footer">
         <a href="https://github.com/SergeMiro/rolegraph">GitHub</a>
