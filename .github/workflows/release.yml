@@ -27,10 +27,16 @@ jobs:
       - run: pnpm typecheck && pnpm lint && pnpm test
       # A version published by hand (npm publish from a maintainer's machine) is not published twice.
       # The registry is asked directly, without auth: `npm view` fails when NODE_AUTH_TOKEN is empty.
+      # Without a token the version must come from a hand publish, which can take minutes to show up
+      # on the registry (0.2.1 was tagged two minutes after its publish and was still a 404), so wait.
       - name: Publish to npm
         run: |
           v="${GITHUB_REF_NAME#v}"
-          if curl -sf "https://registry.npmjs.org/rolegraph/$v" > /dev/null; then
+          on_npm() { curl -sf "https://registry.npmjs.org/rolegraph/$v" > /dev/null; }
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            for _ in $(seq 20); do on_npm && break; sleep 30; done
+          fi
+          if on_npm; then
             echo "rolegraph@$v is already on npm"
           elif [ -z "$NODE_AUTH_TOKEN" ]; then
             echo "::error::rolegraph@$v is not on npm and the NPM_TOKEN secret is not set"
