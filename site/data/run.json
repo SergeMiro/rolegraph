@@ -1,8 +1,8 @@
 {
- "version": "0.2.0",
+ "version": "0.2.1",
  "browser": "local Chrome via Playwright",
  "llm": "scripted OpenAI-compatible stand-in (only fills the INN field and orders exploration); approval scripted for this recording",
- "durationMs": 1156902,
+ "durationMs": 1217023,
  "spec": "# FixIt Portal — product spec\n\nFixIt Portal is a small web portal of a home-services company. Clients order services and\nopen repair requests, technicians handle the requests, administrators run the company.\n\n## Roles\n\nThere are four roles: administrator, client, technician and developer. A visitor who is not\nsigned in only sees the home page and the sign-in page. Everybody signs in with an email and a password.\nSigning in and signing out are open to everybody. After signing in, every role lands on a dashboard\nwith a welcome message. When a role opens a page it may not use, it sees an access denied page.\n\n### Client\n\n- A client can place a new order by choosing a product and a quantity of at least 1.\n- A client sees only their own orders, never the orders of other clients.\n- A client can open a new repair request and sees only their own repair requests.\n- A client keeps a billing profile. The customer type is either individual or company.\n  For a company the client must enter the company name and a valid INN (10 digits with a check digit).\n\n### Technician\n\n- A technician sees all new repair requests and the requests assigned to them.\n- A technician can take a new repair request in work.\n- Technicians cannot export repair requests.\n\n### Administrator\n\n- An administrator sees all orders and all repair requests.\n- An administrator closes repair requests that are in progress.\n- Only administrators can export repair requests to CSV.\n- Only administrators can list users and delete users.\n- An administrator can open the monthly reports page at /admin/reports with revenue per product.\n\n### Developer\n\n- A developer can open the system health page and call the health API.\n- Developers have no access to orders, repair requests, billing or users.\n- Administrators can also see system health.\n\n## Repair request lifecycle\n\nA repair request starts as new when a client opens it. A technician takes it in work, which sets the\nstatus to in progress. An administrator closes it, which sets the status to closed. Every role that can\nsee the request sees its current status.\n",
  "inventory": {
   "routes": [
@@ -2117,8 +2117,8 @@
      "file": "matrix.spec.ts",
      "title": "[api_leak:anonymous:DELETE:/api/users/:id] anonymous is denied DELETE /api/users/:id"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "api_leak:client:DELETE:/api/users/:id",
@@ -2134,8 +2134,8 @@
      "file": "matrix.spec.ts",
      "title": "[api_leak:client:DELETE:/api/users/:id] client is denied DELETE /api/users/:id"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "api_leak:client:GET:/api/orders/:id",
@@ -2151,8 +2151,8 @@
      "file": "matrix.spec.ts",
      "title": "[api_leak:client:GET:/api/orders/:id] a second client cannot reach client A's GET /api/orders/1"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "api_leak:client:GET:/orders/:id",
@@ -2168,8 +2168,8 @@
      "file": "matrix.spec.ts",
      "title": "[api_leak:client:GET:/orders/:id] a second client cannot reach client A's GET /orders/1"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "api_leak:developer:DELETE:/api/users/:id",
@@ -2185,8 +2185,8 @@
      "file": "matrix.spec.ts",
      "title": "[api_leak:developer:DELETE:/api/users/:id] developer is denied DELETE /api/users/:id"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "api_leak:technician:DELETE:/api/users/:id",
@@ -2202,8 +2202,8 @@
      "file": "matrix.spec.ts",
      "title": "[api_leak:technician:DELETE:/api/users/:id] technician is denied DELETE /api/users/:id"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "missing:route:/admin/reports",
@@ -2216,8 +2216,8 @@
     "verify": {
      "kind": "spec"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)",
@@ -2277,8 +2277,8 @@
      "file": "client.spec.ts",
      "title": "[test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)] /orders/new (373145) → Place order [quantity=min(0)]"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    },
    {
     "id": "unexpected:ui:technician:button:Export",
@@ -2306,8 +2306,8 @@
     "verify": {
      "kind": "spec"
     },
-    "firstSeen": "2026-12-09",
-    "lastSeen": "2026-12-09"
+    "firstSeen": "2026-12-10",
+    "lastSeen": "2026-12-10"
    }
   ],
   "matrix": [
@@ -3932,7 +3932,7 @@
  "transcript": [
   {
    "cmd": "rolegraph scan",
-   "ms": 8638,
+   "ms": 5941,
    "out": {
     "routes": 13,
     "endpoints": 16,
@@ -3942,7 +3942,7 @@
   },
   {
    "cmd": "rolegraph matrix",
-   "ms": 23591,
+   "ms": 22536,
    "out": {
     "cells": 150,
     "findings": 7,
@@ -3959,7 +3959,7 @@
   },
   {
    "cmd": "rolegraph explore",
-   "ms": 65847,
+   "ms": 64450,
    "out": {
     "roles": {
      "anonymous": {
@@ -4007,7 +4007,7 @@
   },
   {
    "cmd": "rolegraph generate",
-   "ms": 28,
+   "ms": 27,
    "out": {
     "files": [
      "playwright.config.ts",
@@ -4026,7 +4026,7 @@
   },
   {
    "cmd": "rolegraph test",
-   "ms": 418364,
+   "ms": 423402,
    "out": {
     "total": 287,
     "passed": 279,
@@ -4036,7 +4036,7 @@
   },
   {
    "cmd": "rolegraph spec",
-   "ms": 19,
+   "ms": 25,
    "out": {
     "approval": "ok",
     "matched": true,
@@ -4050,7 +4050,7 @@
   },
   {
    "cmd": "rolegraph flows",
-   "ms": 40756,
+   "ms": 40704,
    "out": {
     "flows": 1,
     "tests": 13,
@@ -4114,7 +4114,7 @@
   },
   {
    "cmd": "rolegraph gate",
-   "ms": 2,
+   "ms": 1,
    "out": {
     "passed": false,
     "exitCode": 1,
@@ -4127,7 +4127,7 @@
   },
   {
    "cmd": "rolegraph verify --id api_leak:anonymous:DELETE:/api/users/:id",
-   "ms": 6373,
+   "ms": 6679,
    "out": {
     "id": "api_leak:anonymous:DELETE:/api/users/:id",
     "status": "fixed"
@@ -4135,7 +4135,7 @@
   },
   {
    "cmd": "rolegraph verify --id api_leak:client:DELETE:/api/users/:id",
-   "ms": 7067,
+   "ms": 7055,
    "out": {
     "id": "api_leak:client:DELETE:/api/users/:id",
     "status": "fixed"
@@ -4143,7 +4143,7 @@
   },
   {
    "cmd": "rolegraph verify --id api_leak:client:GET:/api/orders/:id",
-   "ms": 6038,
+   "ms": 6271,
    "out": {
     "id": "api_leak:client:GET:/api/orders/:id",
     "status": "fixed"
@@ -4151,7 +4151,7 @@
   },
   {
    "cmd": "rolegraph verify --id api_leak:client:GET:/orders/:id",
-   "ms": 6411,
+   "ms": 6055,
    "out": {
     "id": "api_leak:client:GET:/orders/:id",
     "status": "fixed"
@@ -4159,7 +4159,7 @@
   },
   {
    "cmd": "rolegraph verify --id api_leak:developer:DELETE:/api/users/:id",
-   "ms": 6712,
+   "ms": 6378,
    "out": {
     "id": "api_leak:developer:DELETE:/api/users/:id",
     "status": "fixed"
@@ -4167,7 +4167,7 @@
   },
   {
    "cmd": "rolegraph verify --id api_leak:technician:DELETE:/api/users/:id",
-   "ms": 6683,
+   "ms": 6759,
    "out": {
     "id": "api_leak:technician:DELETE:/api/users/:id",
     "status": "fixed"
@@ -4175,7 +4175,7 @@
   },
   {
    "cmd": "rolegraph verify --id missing:route:/admin/reports",
-   "ms": 7300,
+   "ms": 6528,
    "out": {
     "id": "missing:route:/admin/reports",
     "status": "fixed"
@@ -4183,7 +4183,7 @@
   },
   {
    "cmd": "rolegraph verify --id test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)",
-   "ms": 9029,
+   "ms": 8563,
    "out": {
     "id": "test_failure:explore:client:/orders/new:form:Place order#quantity=min(0)",
     "status": "fixed"
@@ -4191,7 +4191,7 @@
   },
   {
    "cmd": "rolegraph verify --id unexpected:ui:technician:button:Export",
-   "ms": 15915,
+   "ms": 17500,
    "out": {
     "id": "unexpected:ui:technician:button:Export",
     "status": "fixed"
@@ -4199,7 +4199,7 @@
   },
   {
    "cmd": "rolegraph ci",
-   "ms": 508787,
+   "ms": 568957,
    "out": {
     "steps": [
      "scan",
